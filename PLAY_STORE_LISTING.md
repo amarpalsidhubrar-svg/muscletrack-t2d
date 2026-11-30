@@ -21,6 +21,9 @@ Key features:
 - Training-volume summaries
 - Estimated 1RM for strength-progress trends
 - Session duration and workout notes
+- Streaks, levels and a 3D body map of the muscles you train
+- Optional daily workout reminder
+- Night mode
 - Local-only storage on the Android device
 - User-controlled deletion of locally stored records
 
@@ -35,7 +38,13 @@ Health & Fitness
 Adults (18+)
 
 ## Release notes
-MuscleTrack has been redesigned around workout logging. This update adds a training calendar, simplifies navigation and focuses the app on exercises, sets, reps, load, workout history and strength progress.
+What's new in MuscleTrack 0.3.9:
+- Daily workout reminder: pick a time in More. It skips days you've already logged.
+- New blue night mode
+- Streaks, levels and rewards
+- Log trained muscles on a rotatable 3D body map
+- Built-in workout timer
+- Daily activity: enter steps, active minutes and calories from your smartwatch
 
 ## Policy positioning
 General activity and fitness / workout logging only.

@@ -1,4 +1,4 @@
-# MuscleTrack v0.3 clean workout-only Play build - final
+# MuscleTrack v0.3.9 Play build: same patch chain as the tested v0.3.9 preview APK
 name: Google Play signed AAB
 
 on:
@@ -19,21 +19,37 @@ jobs:
           channel: stable
           cache: true
 
-      - name: Apply Option 2 activity pulse
-        run: python tool/apply_activity_pulse.py
-
       - name: Apply workout-only UI and calendar
         run: python tool/apply_workout_only_ui.py
 
-      - name: Set Play version
-        run: |
-          sed -i 's/^version:.*/version: 0.3.0+10/' pubspec.yaml
-          grep '^version:' pubspec.yaml
+      - name: Apply streak rewards and avatar moods
+        run: python tool/apply_rewards_v031.py
+
+      - name: Apply 3D body map logging
+        run: python tool/apply_bodymap_v033.py
+
+      - name: Apply rotatable body map
+        run: python tool/apply_bodymap_rotation_v034.py
+
+      - name: Apply v0.3.6 dark timer and activity
+        run: python tool/apply_v036_features.py
+
+      - name: Apply v0.3.8 blue night mode
+        run: python tool/apply_night_blue_v038.py
+
+      - name: Apply v0.3.9 daily reminder
+        run: python tool/apply_daily_reminder_v039.py
+
+      - name: Check Play version
+        run: grep -x 'version: 0.3.9+19' pubspec.yaml
 
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh
           ./tool/bootstrap_android.sh
+
+      - name: Configure reminder notifications
+        run: python tool/configure_reminder_android.py
 
       - name: Validate signing secrets
         env:
@@ -74,6 +90,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v030-play-aab
+          name: muscletrack-v039-play-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30
