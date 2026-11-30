@@ -38,7 +38,8 @@ Health & Fitness
 Adults (18+)
 
 ## Release notes
-What's new in MuscleTrack 0.3.9:
+What's new in MuscleTrack 0.3.10:
+- MuscleTrack now checks for updates when you open it and installs them in the background
 - Daily workout reminder: pick a time in More. It skips days you've already logged.
 - New blue night mode
 - Streaks, levels and rewards

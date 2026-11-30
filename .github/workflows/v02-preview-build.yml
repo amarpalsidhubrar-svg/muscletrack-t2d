@@ -1,4 +1,4 @@
-name: MuscleTrack v0.3.9 daily reminder preview APK
+name: MuscleTrack v0.3.10 in-app update preview APK
 
 on:
   workflow_dispatch:
@@ -37,6 +37,9 @@ jobs:
       - name: Apply v0.3.9 daily reminder
         run: python tool/apply_daily_reminder_v039.py
 
+      - name: Apply v0.3.10 in-app updates
+        run: python tool/apply_in_app_update_v0310.py
+
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh
@@ -61,6 +64,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v039-daily-reminder-preview-apk
+          name: muscletrack-v0310-in-app-update-preview-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 30

@@ -1,11 +1,11 @@
-# MuscleTrack v0.3.9 — Google Play release checklist
+# MuscleTrack v0.3.10 — Google Play release checklist
 
 ## Technical release readiness
 - [x] Display name: MuscleTrack
 - [x] Existing package/application ID retained: `au.com.muscletrack.t2d`
-- [x] Version: `0.3.9+39` (version code 19 was already used on Play)
+- [x] Version: `0.3.10+40` (previous Play upload: `0.3.9+39`)
 - [x] Target API 36
-- [x] Same patch chain as the tested v0.3.9 preview APK
+- [x] Same patch chain as the preview APK
 - [x] Workout-only user interface
 - [x] Training calendar
 - [x] Exercises, sets, reps, load, duration and notes
@@ -15,6 +15,7 @@
 - [x] Daily activity entered manually from a smartwatch (steps, active minutes, active kcal)
 - [x] Blue night mode
 - [x] Daily workout reminder (local notification, on/off and time in More)
+- [x] In-app updates from Google Play (background download, then Restart)
 - [x] Local SQLite storage
 - [x] No meal or dietary logging
 - [x] No medication logging
@@ -24,10 +25,10 @@
 
 ## Build
 Run the **Google Play signed AAB** workflow and download the
-`muscletrack-v039-play-aab` artifact. The `.aab` inside is the file to upload.
+`muscletrack-v0310-play-aab` artifact. The `.aab` inside is the file to upload.
 
 ## Play Console
-1. Upload the signed v0.3.9 AAB to the track you are rolling out to.
+1. Upload the signed v0.3.10 AAB to the track you are rolling out to.
 2. Paste the release notes below.
 3. Update screenshots to show the current interface, including night mode.
 4. In the Health apps declaration, include manually entered daily activity
@@ -37,8 +38,18 @@ Run the **Google Play signed AAB** workflow and download the
 6. Notifications: the app asks for Android's notification permission once.
    No extra Play declaration is needed (no exact-alarm permission is used).
 
+## Testing in-app updates
+In-app updates only work for a copy installed from Google Play, and only
+show when Play has a newer version than the one installed:
+1. Install v0.3.10 from your testing track.
+2. Publish a later build (higher version code) to the same track.
+3. Open the installed app: Play asks to update, downloads it in the
+   background, then the app shows "A new version of MuscleTrack is ready"
+   with a Restart button.
+
 ## Suggested release notes
-What's new in MuscleTrack 0.3.9:
+What's new in MuscleTrack 0.3.10:
+- MuscleTrack now checks for updates when you open it and installs them in the background
 - Daily workout reminder: pick a time in More. It skips days you've already logged.
 - New blue night mode
 - Streaks, levels and rewards
