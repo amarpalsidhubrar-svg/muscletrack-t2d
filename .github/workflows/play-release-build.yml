@@ -40,9 +40,10 @@ jobs:
       - name: Apply v0.3.9 daily reminder
         run: python tool/apply_daily_reminder_v039.py
 
-      - name: Check Play version
+      - name: Set Play version
         run: |
-          grep -x 'version: 0.3.9+19' pubspec.yaml
+          sed -i 's/^version:.*/version: 0.3.9+39/' pubspec.yaml
+          grep -x 'version: 0.3.9+39' pubspec.yaml
 
       - name: Create Android runner
         run: |

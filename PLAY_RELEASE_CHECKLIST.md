@@ -3,7 +3,7 @@
 ## Technical release readiness
 - [x] Display name: MuscleTrack
 - [x] Existing package/application ID retained: `au.com.muscletrack.t2d`
-- [x] Version: `0.3.9+19` (previous Play upload: `0.3.0+10`)
+- [x] Version: `0.3.9+39` (version code 19 was already used on Play)
 - [x] Target API 36
 - [x] Same patch chain as the tested v0.3.9 preview APK
 - [x] Workout-only user interface
