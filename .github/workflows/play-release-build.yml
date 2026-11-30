@@ -1,4 +1,4 @@
-# MuscleTrack v0.3.10 Play build: same patch chain as the preview APK
+# MuscleTrack v0.3.11 Play build: same patch chain as the preview APK
 name: Google Play signed AAB
 
 on:
@@ -43,10 +43,13 @@ jobs:
       - name: Apply v0.3.10 in-app updates
         run: python tool/apply_in_app_update_v0310.py
 
+      - name: Apply v0.3.11 beating heart
+        run: python tool/apply_heartbeat_v0311.py
+
       - name: Set Play version
         run: |
-          sed -i 's/^version:.*/version: 0.3.10+40/' pubspec.yaml
-          grep -x 'version: 0.3.10+40' pubspec.yaml
+          sed -i 's/^version:.*/version: 0.3.11+41/' pubspec.yaml
+          grep -x 'version: 0.3.11+41' pubspec.yaml
 
       - name: Create Android runner
         run: |
@@ -95,6 +98,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v0310-play-aab
+          name: muscletrack-v0311-play-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30
