@@ -1,19 +1,17 @@
-// Renders the MuscleTrack app icon (a heart giving a thumbs up) into the
-// Android resource overlay in tool/icon/res and the Play Store icon.
+// Renders the MuscleTrack app icon (a red heart with a measuring tape
+// wrapped around it, on blue) into the Android resource overlay in
+// tool/icon/res and the Play Store listing icon.
 //
 // Regenerate after changing the drawing:
 //   flutter test tool/icon/render_icons_test.dart
 // then commit the PNGs. tool/configure_app_icon_android.py copies the
 // overlay into the generated Android project at build time.
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-const backgroundTop = Color(0xFF2E9BFF);
-const backgroundBottom = Color(0xFF0A45D1);
-const _ink = Color(0xFF2B1A1E);
 
 /// Heart of width [w] centred on [c] (same shape as the in-app heart).
 Path heartPath(Offset c, double w) {
@@ -36,145 +34,113 @@ Path heartPath(Offset c, double w) {
     ..close();
 }
 
-Paint _stroke(Color c, double w) => Paint()
-  ..color = c
-  ..style = PaintingStyle.stroke
-  ..strokeWidth = w
-  ..strokeCap = StrokeCap.round
-  ..strokeJoin = StrokeJoin.round;
-
+/// Vivid blue gradient with a soft glow in the top-left corner.
 void drawBackground(Canvas canvas, double s) {
   canvas.drawRect(
     Rect.fromLTWH(0, 0, s, s),
     Paint()
-      ..shader = ui.Gradient.linear(
-          Offset.zero, Offset(s, s), [backgroundTop, backgroundBottom]),
+      ..shader = ui.Gradient.linear(Offset.zero, Offset(s, s),
+          [const Color(0xFF2E9BFF), const Color(0xFF0A45D1)]),
+  );
+  canvas.drawCircle(
+    Offset(s * .25, s * .2),
+    s * .7,
+    Paint()
+      ..shader = ui.Gradient.radial(Offset(s * .25, s * .2), s * .7, [
+        Colors.white.withValues(alpha: .18),
+        Colors.white.withValues(alpha: 0),
+      ]),
   );
 }
 
-/// The heart character in a square of side [s], shrunk by [scale] around
-/// the centre (adaptive icons need it inside the launcher's safe zone).
-void drawMascot(Canvas canvas, double s, {double scale = 1}) {
+/// The heart and tape in a square of side [s], shrunk by [scale] around the
+/// centre (adaptive icons need it inside the launcher's safe zone).
+void drawEmblem(Canvas canvas, double s, {double scale = 1}) {
   canvas.save();
   canvas.translate(s / 2, s / 2);
   canvas.scale(scale);
   canvas.translate(-s / 2, -s / 2);
-  // Centre the figure: its outline sits slightly left of and below centre.
-  canvas.translate(s * .015, -s * .045);
-  final c = Offset(s * .47, s * .47);
-  final w = s * .5;
-  final limb = _stroke(_ink, s * .03);
 
-  // Ground shadow.
-  canvas.drawOval(
-      Rect.fromCenter(center: c + Offset(0, s * .36), width: s * .34, height: s * .05),
-      Paint()..color = Colors.black.withValues(alpha: .2));
+  // Centre the artwork: the loose end of the tape sits on the right.
+  final c = Offset(s * .485, s * .5);
+  final w = s * .6;
+  final heart = heartPath(c, w);
 
-  // Legs and sneakers.
-  for (final side in [-1.0, 1.0]) {
-    canvas.drawLine(c + Offset(side * s * .045, s * .19),
-        c + Offset(side * s * .075, s * .31), limb);
-    final shoe = RRect.fromRectAndRadius(
-        Rect.fromCenter(
-            center: c + Offset(side * s * .095, s * .33),
-            width: s * .11,
-            height: s * .055),
-        Radius.circular(s * .03));
-    canvas.drawRRect(shoe, Paint()..color = const Color(0xFF1F6BFF));
-    canvas.drawRRect(shoe, _stroke(_ink, s * .01));
-    canvas.drawLine(
-        Offset(shoe.left + s * .012, shoe.bottom - s * .012),
-        Offset(shoe.right - s * .012, shoe.bottom - s * .012),
-        _stroke(Colors.white, s * .01));
+  // Soft drop shadow.
+  canvas.drawPath(
+    heart.shift(Offset(0, s * .02)),
+    Paint()
+      ..color = const Color(0xFF041A5C).withValues(alpha: .35)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, s * .025),
+  );
+
+  final rx = w * .5, ry = w * .14, band = s * .075;
+  final ring = Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2);
+  void inTapeFrame(void Function() draw) {
+    canvas.save();
+    canvas.translate(c.dx, c.dy + s * .03);
+    canvas.rotate(-.24);
+    draw();
+    canvas.restore();
   }
 
-  // Left arm, relaxed with a fist.
-  canvas.drawPath(
-      Path()
-        ..moveTo(c.dx - s * .2, c.dy + s * .05)
-        ..quadraticBezierTo(
-            c.dx - s * .29, c.dy + s * .07, c.dx - s * .3, c.dy + s * .15),
-      limb);
-  _glove(canvas, c + Offset(-s * .3, s * .17), s, thumbUp: false);
+  Paint tape(Color color) => Paint()
+    ..color = color
+    ..style = PaintingStyle.stroke
+    ..strokeWidth = band;
 
-  // Heart body with a cartoon outline and shine.
-  final heart = heartPath(c, w);
+  // Back of the tape, behind the heart.
+  inTapeFrame(() => canvas.drawArc(ring, math.pi, math.pi, false, tape(const Color(0xFFC98E00))));
+
+  // Heart with a glossy highlight.
   canvas.drawPath(
     heart,
     Paint()
-      ..shader = ui.Gradient.radial(c - Offset(s * .08, s * .1), s * .33,
-          [const Color(0xFFFF5C69), const Color(0xFFE81E2E)]),
+      ..shader = ui.Gradient.linear(c - Offset(0, s * .25), c + Offset(0, s * .25),
+          [const Color(0xFFFF5A6A), const Color(0xFFD9162B)]),
   );
-  canvas.drawPath(heart, _stroke(const Color(0xFFA0121C), s * .014));
-  canvas.drawOval(
-      Rect.fromCenter(
-          center: c + Offset(-s * .13, -s * .14), width: s * .08, height: s * .045),
-      Paint()..color = Colors.white.withValues(alpha: .6));
-
-  // Right arm up to a thumbs up.
-  canvas.drawPath(
-      Path()
-        ..moveTo(c.dx + s * .2, c.dy + s * .03)
-        ..quadraticBezierTo(
-            c.dx + s * .3, c.dy + s * .02, c.dx + s * .31, c.dy - s * .07),
-      limb);
-  _glove(canvas, c + Offset(s * .31, -s * .1), s, thumbUp: true);
-
-  // Face: eyes, rosy cheeks and an open smile.
-  for (final side in [-1.0, 1.0]) {
-    final eye = c + Offset(side * s * .075, -s * .03);
-    canvas.drawOval(
-        Rect.fromCenter(center: eye, width: s * .055, height: s * .075),
-        Paint()..color = _ink);
-    canvas.drawCircle(eye + Offset(s * .01, -s * .015), s * .012,
-        Paint()..color = Colors.white);
-    canvas.drawOval(
-        Rect.fromCenter(
-            center: c + Offset(side * s * .14, s * .045),
-            width: s * .06,
-            height: s * .032),
-        Paint()..color = const Color(0xFFFFA3AD).withValues(alpha: .9));
-  }
-  final mouthTop = c.dy + s * .04;
-  final mouth = Path()
-    ..moveTo(c.dx - s * .065, mouthTop)
-    ..quadraticBezierTo(c.dx, mouthTop + s * .11, c.dx + s * .065, mouthTop)
-    ..close();
-  canvas.drawPath(mouth, Paint()..color = const Color(0xFF5A1A22));
   canvas.save();
-  canvas.clipPath(mouth);
-  canvas.drawOval(
-      Rect.fromCenter(
-          center: Offset(c.dx, mouthTop + s * .06), width: s * .07, height: s * .045),
-      Paint()..color = const Color(0xFFFF7D8A));
+  canvas.translate(c.dx - s * .15, c.dy - s * .16);
+  canvas.rotate(-.6);
+  canvas.drawOval(Rect.fromCenter(center: Offset.zero, width: s * .1, height: s * .05),
+      Paint()..color = Colors.white.withValues(alpha: .35));
   canvas.restore();
-  canvas.restore();
-}
 
-/// White cartoon glove: a fist, with the thumb raised when [thumbUp].
-void _glove(Canvas canvas, Offset p, double s, {required bool thumbUp}) {
-  final fill = Paint()..color = Colors.white;
-  final line = _stroke(_ink, s * .01);
-  if (thumbUp) {
-    final thumb = RRect.fromRectAndRadius(
-        Rect.fromCenter(
-            center: p + Offset(-s * .012, -s * .058), width: s * .04, height: s * .075),
-        Radius.circular(s * .02));
-    canvas.drawRRect(thumb, fill);
-    canvas.drawRRect(thumb, line);
-  }
-  final fist = RRect.fromRectAndRadius(
-      Rect.fromCenter(center: p, width: s * .09, height: s * .078),
-      Radius.circular(s * .03));
-  canvas.drawRRect(fist, fill);
-  canvas.drawRRect(fist, line);
-  if (thumbUp) {
-    for (var i = 1; i < 3; i++) {
-      final y = p.dy - s * .039 + i * s * .026;
-      canvas.drawLine(Offset(p.dx + s * .005, y), Offset(p.dx + s * .042, y),
-          _stroke(_ink, s * .007));
+  inTapeFrame(() {
+    // Front of the tape.
+    canvas.drawArc(ring, 0, math.pi, false, tape(const Color(0xFFFFC928)));
+    // Loose end hanging from the right, with a metal tip.
+    canvas.drawPath(
+      Path()
+        ..moveTo(rx, 0)
+        ..cubicTo(rx + s * .06, s * .02, rx + s * .02, s * .14, rx + s * .07, s * .2),
+      tape(const Color(0xFFFFC928)),
+    );
+    canvas.save();
+    canvas.translate(rx + s * .07, s * .2);
+    canvas.rotate(.75);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+          Rect.fromCenter(center: Offset.zero, width: band * 1.1, height: s * .035),
+          Radius.circular(s * .006)),
+      Paint()..color = const Color(0xFFB8C2CE),
+    );
+    canvas.restore();
+    // Tick marks along the front.
+    final tick = Paint()
+      ..color = const Color(0xFF6B4A00)
+      ..strokeWidth = s * .008
+      ..strokeCap = StrokeCap.round;
+    for (var i = 1; i < 16; i++) {
+      final a = math.pi * i / 16;
+      final p = Offset(rx * math.cos(a), ry * math.sin(a));
+      final normal = Offset(math.cos(a) / rx, math.sin(a) / ry);
+      final n = normal / normal.distance;
+      final top = p - n * (band / 2 - s * .006);
+      canvas.drawLine(top, top + n * (i.isEven ? s * .034 : s * .02), tick);
     }
-  }
+  });
+  canvas.restore();
 }
 
 Future<void> _png(String path, int size, void Function(Canvas, double) draw,
@@ -199,7 +165,7 @@ void main() {
           Rect.fromLTWH(0, 0, s, s), Radius.circular(s * .23)));
     void full(Canvas canvas, double s) {
       drawBackground(canvas, s);
-      drawMascot(canvas, s);
+      drawEmblem(canvas, s);
     }
 
     // Android 7 and older: one rounded-square bitmap per density.
@@ -209,10 +175,12 @@ void main() {
           clip: rounded);
     }
 
-    // Android 8+: adaptive icon foreground (108dp at xxxhdpi), figure kept
-    // inside the 66dp safe zone. The background is a gradient drawable.
+    // Android 8+: adaptive icon layers (108dp at xxxhdpi), artwork kept
+    // inside the 66dp safe zone.
+    await _png('$dir/res/drawable-xxxhdpi/ic_launcher_background.png', 432,
+        drawBackground);
     await _png('$dir/res/drawable-xxxhdpi/ic_launcher_foreground.png', 432,
-        (canvas, s) => drawMascot(canvas, s, scale: .66));
+        (canvas, s) => drawEmblem(canvas, s, scale: .66));
 
     // Play Console store listing icon: 512 x 512, full square.
     await _png('$dir/play_store_icon_512.png', 512, full);

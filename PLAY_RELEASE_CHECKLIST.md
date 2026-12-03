@@ -18,7 +18,7 @@
 - [x] In-app updates from Google Play (background download, then Restart)
 - [x] Beating-heart animation in the Home greeting card
 - [x] Copy a previous workout into a new entry (Log Workout and Workout history)
-- [x] New app icon: a heart giving a thumbs up on blue
+- [x] New app icon: a red heart with a measuring tape on blue
 - [x] Local SQLite storage
 - [x] No meal or dietary logging
 - [x] No medication logging
@@ -56,4 +56,4 @@ show when Play has a newer version than the one installed:
 What's new in MuscleTrack 0.3.11:
 - Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
 - A beating heart on the Home screen shows how your training is going
-- New app icon: a happy heart giving you a thumbs up
+- New app icon: a heart with a measuring tape
