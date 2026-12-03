@@ -1,4 +1,4 @@
-name: MuscleTrack v0.3.11 heart and copy workout preview APK
+name: MuscleTrack v0.3.12 personal profile preview APK
 
 on:
   workflow_dispatch:
@@ -49,6 +49,9 @@ jobs:
       - name: Apply v0.3.11 hologram body map
         run: python tool/apply_bodymap_hologram_v0311.py
 
+      - name: Apply v0.3.12 personal profile
+        run: python tool/apply_profile_v0312.py
+
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh
@@ -76,6 +79,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v0311-preview-apk
+          name: muscletrack-v0312-preview-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 30

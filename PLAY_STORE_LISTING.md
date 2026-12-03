@@ -21,6 +21,7 @@ Key features:
 - Training-volume summaries
 - Estimated 1RM for strength-progress trends
 - Session duration and workout notes
+- A personal profile with your name, age and gender
 - Streaks, levels and a 3D body map of the muscles you train
 - Optional daily workout reminder
 - Night mode
@@ -38,11 +39,9 @@ Health & Fitness
 Adults (18+)
 
 ## Release notes
-What's new in MuscleTrack 0.3.11:
-- Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
-- A beating heart on the Home screen shows how your training is going
-- New 3D body map: a posing hologram greets you, then tap the muscles you trained on front and back hologram images
-- New app icon: a heart with a measuring tape
+What's new in MuscleTrack 0.3.12:
+- A personal welcome: tell MuscleTrack your name, age and gender
+- Edit your profile any time by tapping your initials at the top of Home
 
 ## Policy positioning
 General activity and fitness / workout logging only.

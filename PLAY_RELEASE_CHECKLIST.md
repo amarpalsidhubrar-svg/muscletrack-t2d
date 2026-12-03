@@ -1,9 +1,9 @@
-# MuscleTrack v0.3.11 — Google Play release checklist
+# MuscleTrack v0.3.12 — Google Play release checklist
 
 ## Technical release readiness
 - [x] Display name: MuscleTrack
 - [x] Existing package/application ID retained: `au.com.muscletrack.t2d`
-- [x] Version: `0.3.11+41` (previous Play build: `0.3.10+40`)
+- [x] Version: `0.3.12+42` (previous Play build: `0.3.11+41`)
 - [x] Target API 36
 - [x] Same patch chain as the preview APK
 - [x] Workout-only user interface
@@ -23,7 +23,8 @@
       pose) plays on opening and after 5 s idle; touching stops it and shows
       front and back hologram images side by side where tapped muscles glow;
       no animation when Android "Remove animations" is on
-- [x] Local SQLite storage
+- [x] Personal profile: name, age and gender on the welcome page; edit from your initials on Home
+- [x] Local SQLite storage (database v4 adds age and gender; existing profiles are kept)
 - [x] No meal or dietary logging
 - [x] No medication logging
 - [x] No disease-management interface
@@ -32,18 +33,19 @@
 
 ## Build
 Run the **Google Play signed AAB** workflow and download the
-`muscletrack-v0311-play-aab` artifact. The `.aab` inside is the file to upload.
+`muscletrack-v0312-play-aab` artifact. The `.aab` inside is the file to upload.
 
 ## Play Console
-1. Upload the signed v0.3.11 AAB to the track you are rolling out to.
+1. Upload the signed v0.3.12 AAB to the track you are rolling out to.
 2. Paste the release notes below.
 3. Update screenshots to show the current interface, including night mode.
    In Store listing, replace the app icon with `tool/icon/play_store_icon_512.png`
    (Play does not take the listing icon from the AAB).
 4. In the Health apps declaration, include manually entered daily activity
    (steps, active minutes, active calories) alongside workout logging.
-5. Data safety: no change needed. Reminders, daily activity and workouts stay
-   on the device and are not collected or shared.
+5. Data safety: no change needed. The profile (name, age, gender), reminders,
+   daily activity and workouts stay on the device and are not collected or shared.
+   Publish the updated docs/privacy-policy.html, which now lists them.
 6. Notifications: the app asks for Android's notification permission once.
    No extra Play declaration is needed (no exact-alarm permission is used).
 
@@ -57,8 +59,6 @@ show when Play has a newer version than the one installed:
    with a Restart button.
 
 ## Suggested release notes
-What's new in MuscleTrack 0.3.11:
-- Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
-- A beating heart on the Home screen shows how your training is going
-- New 3D body map: a posing hologram greets you, then tap the muscles you trained on front and back hologram images
-- New app icon: a heart with a measuring tape
+What's new in MuscleTrack 0.3.12:
+- A personal welcome: tell MuscleTrack your name, age and gender
+- Edit your profile any time by tapping your initials at the top of Home

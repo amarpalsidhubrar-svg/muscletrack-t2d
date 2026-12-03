@@ -1,4 +1,4 @@
-# MuscleTrack v0.3.11 Play build: same patch chain as the preview APK
+# MuscleTrack v0.3.12 Play build: same patch chain as the preview APK
 name: Google Play signed AAB
 
 on:
@@ -52,10 +52,13 @@ jobs:
       - name: Apply v0.3.11 hologram body map
         run: python tool/apply_bodymap_hologram_v0311.py
 
+      - name: Apply v0.3.12 personal profile
+        run: python tool/apply_profile_v0312.py
+
       - name: Set Play version
         run: |
-          sed -i 's/^version:.*/version: 0.3.11+41/' pubspec.yaml
-          grep -x 'version: 0.3.11+41' pubspec.yaml
+          sed -i 's/^version:.*/version: 0.3.12+42/' pubspec.yaml
+          grep -x 'version: 0.3.12+42' pubspec.yaml
 
       - name: Create Android runner
         run: |
@@ -107,6 +110,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v0311-play-aab
+          name: muscletrack-v0312-play-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30
