@@ -41,7 +41,7 @@ Adults (18+)
 What's new in MuscleTrack 0.3.11:
 - Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
 - A beating heart on the Home screen shows how your training is going
-- New 3D body map: a hologram that waves and strikes bodybuilding poses when you pause, plus front and back views where tapped muscles light up
+- New 3D body map: a posing hologram greets you, then tap the muscles you trained on front and back hologram images
 - New app icon: a heart with a measuring tape
 
 ## Policy positioning
