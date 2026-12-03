@@ -17,6 +17,7 @@
 - [x] Daily workout reminder (local notification, on/off and time in More)
 - [x] In-app updates from Google Play (background download, then Restart)
 - [x] Beating-heart animation in the Home greeting card
+- [x] Copy a previous workout into a new entry (Log Workout and Workout history)
 - [x] Local SQLite storage
 - [x] No meal or dietary logging
 - [x] No medication logging
@@ -50,11 +51,5 @@ show when Play has a newer version than the one installed:
 
 ## Suggested release notes
 What's new in MuscleTrack 0.3.11:
+- Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
 - A beating heart on the Home screen shows how your training is going
-- MuscleTrack now checks for updates when you open it and installs them in the background
-- Daily workout reminder: pick a time in More. It skips days you've already logged.
-- New blue night mode
-- Streaks, levels and rewards
-- Log trained muscles on a rotatable 3D body map
-- Built-in workout timer
-- Daily activity: enter steps, active minutes and calories from your smartwatch

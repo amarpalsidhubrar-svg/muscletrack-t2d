@@ -1,4 +1,4 @@
-name: MuscleTrack v0.3.11 beating heart preview APK
+name: MuscleTrack v0.3.11 heart and copy workout preview APK
 
 on:
   workflow_dispatch:
@@ -43,6 +43,9 @@ jobs:
       - name: Apply v0.3.11 beating heart
         run: python tool/apply_heartbeat_v0311.py
 
+      - name: Apply v0.3.11 copy previous workout
+        run: python tool/apply_copy_workout_v0311.py
+
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh
@@ -67,6 +70,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v0311-beating-heart-preview-apk
+          name: muscletrack-v0311-preview-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 30

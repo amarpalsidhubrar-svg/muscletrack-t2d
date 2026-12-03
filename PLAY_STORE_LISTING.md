@@ -39,14 +39,8 @@ Adults (18+)
 
 ## Release notes
 What's new in MuscleTrack 0.3.11:
+- Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
 - A beating heart on the Home screen shows how your training is going
-- MuscleTrack now checks for updates when you open it and installs them in the background
-- Daily workout reminder: pick a time in More. It skips days you've already logged.
-- New blue night mode
-- Streaks, levels and rewards
-- Log trained muscles on a rotatable 3D body map
-- Built-in workout timer
-- Daily activity: enter steps, active minutes and calories from your smartwatch
 
 ## Policy positioning
 General activity and fitness / workout logging only.

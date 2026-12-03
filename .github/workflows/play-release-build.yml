@@ -46,6 +46,9 @@ jobs:
       - name: Apply v0.3.11 beating heart
         run: python tool/apply_heartbeat_v0311.py
 
+      - name: Apply v0.3.11 copy previous workout
+        run: python tool/apply_copy_workout_v0311.py
+
       - name: Set Play version
         run: |
           sed -i 's/^version:.*/version: 0.3.11+41/' pubspec.yaml
