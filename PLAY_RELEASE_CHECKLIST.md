@@ -19,9 +19,10 @@
 - [x] Beating-heart animation in the Home greeting card
 - [x] Copy a previous workout into a new entry (Log Workout and Workout history)
 - [x] New app icon: a red heart with a measuring tape on blue
-- [x] Living 3D body map: drawn front and back, beating heart, breathing, wave /
-      double-biceps / twisting back poses, selected muscles light up, still
-      when Android "Remove animations" is on
+- [x] 3D body map: after 5 s idle the rendered hologram (wave, double biceps,
+      twisting back pose) plays; touching shows the drawn front/back figure
+      with a beating heart where tapped muscles light up; no hologram when
+      Android "Remove animations" is on
 - [x] Local SQLite storage
 - [x] No meal or dietary logging
 - [x] No medication logging
@@ -59,5 +60,5 @@ show when Play has a newer version than the one installed:
 What's new in MuscleTrack 0.3.11:
 - Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
 - A beating heart on the Home screen shows how your training is going
-- The 3D body map comes alive: a beating heart, waves and bodybuilding poses, a complete back view, and selected muscles light up
+- New 3D body map: a hologram that waves and strikes bodybuilding poses when you pause, plus front and back views where tapped muscles light up
 - New app icon: a heart with a measuring tape

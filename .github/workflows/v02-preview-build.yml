@@ -49,6 +49,9 @@ jobs:
       - name: Apply v0.3.11 living body map
         run: python tool/apply_living_bodymap_v0311.py
 
+      - name: Apply v0.3.11 hologram intro
+        run: python tool/apply_bodymap_hologram_v0311.py
+
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh
