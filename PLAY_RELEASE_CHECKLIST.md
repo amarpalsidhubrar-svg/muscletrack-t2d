@@ -18,6 +18,7 @@
 - [x] In-app updates from Google Play (background download, then Restart)
 - [x] Beating-heart animation in the Home greeting card
 - [x] Copy a previous workout into a new entry (Log Workout and Workout history)
+- [x] New app icon: a heart giving a thumbs up on blue
 - [x] Local SQLite storage
 - [x] No meal or dietary logging
 - [x] No medication logging
@@ -33,6 +34,8 @@ Run the **Google Play signed AAB** workflow and download the
 1. Upload the signed v0.3.11 AAB to the track you are rolling out to.
 2. Paste the release notes below.
 3. Update screenshots to show the current interface, including night mode.
+   In Store listing, replace the app icon with `tool/icon/play_store_icon_512.png`
+   (Play does not take the listing icon from the AAB).
 4. In the Health apps declaration, include manually entered daily activity
    (steps, active minutes, active calories) alongside workout logging.
 5. Data safety: no change needed. Reminders, daily activity and workouts stay
@@ -53,3 +56,4 @@ show when Play has a newer version than the one installed:
 What's new in MuscleTrack 0.3.11:
 - Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
 - A beating heart on the Home screen shows how your training is going
+- New app icon: a happy heart giving you a thumbs up

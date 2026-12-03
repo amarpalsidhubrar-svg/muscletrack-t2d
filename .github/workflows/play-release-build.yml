@@ -62,6 +62,9 @@ jobs:
       - name: Configure reminder notifications
         run: python tool/configure_reminder_android.py
 
+      - name: Install app icon
+        run: python tool/configure_app_icon_android.py
+
       - name: Validate signing secrets
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_UPLOAD_KEYSTORE_BASE64 }}

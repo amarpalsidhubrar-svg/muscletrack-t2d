@@ -41,6 +41,7 @@ Adults (18+)
 What's new in MuscleTrack 0.3.11:
 - Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
 - A beating heart on the Home screen shows how your training is going
+- New app icon: a happy heart giving you a thumbs up
 
 ## Policy positioning
 General activity and fitness / workout logging only.
