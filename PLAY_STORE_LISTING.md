@@ -23,6 +23,7 @@ Key features:
 - Session duration and workout notes
 - A personal profile with your name, age and gender
 - Streaks, levels and a 3D body map of the muscles you train
+- A 3D body progress heat map with prompts for muscle groups you have not trained
 - Optional daily workout reminder
 - Night mode
 - Local-only storage on the Android device
@@ -42,6 +43,7 @@ Adults (18+)
 What's new in MuscleTrack 0.3.12:
 - A personal welcome: tell MuscleTrack your name, age and gender
 - Edit your profile any time by tapping your initials at the top of Home
+- Body progress in 3D: see which muscles you trained this week or month, and which need work
 
 ## Policy positioning
 General activity and fitness / workout logging only.

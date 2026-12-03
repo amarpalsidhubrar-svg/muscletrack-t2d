@@ -1,4 +1,4 @@
-name: MuscleTrack v0.3.12 personal profile preview APK
+name: MuscleTrack v0.3.12 profile and 3D body progress preview APK
 
 on:
   workflow_dispatch:
@@ -51,6 +51,9 @@ jobs:
 
       - name: Apply v0.3.12 personal profile
         run: python tool/apply_profile_v0312.py
+
+      - name: Apply v0.3.12 3D body progress
+        run: python tool/apply_body_progress_v0312.py
 
       - name: Create Android runner
         run: |

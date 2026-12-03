@@ -55,6 +55,9 @@ jobs:
       - name: Apply v0.3.12 personal profile
         run: python tool/apply_profile_v0312.py
 
+      - name: Apply v0.3.12 3D body progress
+        run: python tool/apply_body_progress_v0312.py
+
       - name: Set Play version
         run: |
           sed -i 's/^version:.*/version: 0.3.12+42/' pubspec.yaml
