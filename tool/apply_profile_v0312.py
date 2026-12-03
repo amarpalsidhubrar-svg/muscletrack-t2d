@@ -177,7 +177,8 @@ class _ProfileFormState extends State<ProfileForm> {
             validator: (v) {
               final age = int.tryParse(v ?? '');
               if (age == null) return 'Enter your age';
-              if (age < 13 || age > 100) return 'Enter an age between 13 and 100';
+              if (age < 18) return 'MuscleTrack is for adults aged 18 and over';
+              if (age > 100) return 'Enter an age between 18 and 100';
               return null;
             },
           ),
@@ -532,13 +533,13 @@ void main() {
     expect(find.text('Choose one'), findsOneWidget);
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Name or nickname'), 'Sam Lee');
-    await tester.enterText(find.widgetWithText(TextFormField, 'Age'), '8');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Age'), '17');
     await tester.ensureVisible(find.text('Others'));
     await tester.tap(find.text('Others'));
     await tester.ensureVisible(find.text('Start training log'));
     await tester.tap(find.text('Start training log'));
     await _wait(tester);
-    expect(find.text('Enter an age between 13 and 100'), findsOneWidget);
+    expect(find.text('MuscleTrack is for adults aged 18 and over'), findsOneWidget);
     expect(db.profile, isNull);
 
     await tester.enterText(find.widgetWithText(TextFormField, 'Age'), '29');
