@@ -49,8 +49,8 @@ jobs:
       - name: Apply v0.3.11 copy previous workout
         run: python tool/apply_copy_workout_v0311.py
 
-      - name: Apply v0.3.11 complete back body map
-        run: python tool/apply_bodymap_back_v0311.py
+      - name: Apply v0.3.11 living body map
+        run: python tool/apply_living_bodymap_v0311.py
 
       - name: Set Play version
         run: |
