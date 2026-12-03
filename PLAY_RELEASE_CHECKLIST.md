@@ -19,6 +19,7 @@
 - [x] Beating-heart animation in the Home greeting card
 - [x] Copy a previous workout into a new entry (Log Workout and Workout history)
 - [x] New app icon: a red heart with a measuring tape on blue
+- [x] Complete back view in the 3D body map (selected muscles light up)
 - [x] Local SQLite storage
 - [x] No meal or dietary logging
 - [x] No medication logging
@@ -56,4 +57,5 @@ show when Play has a newer version than the one installed:
 What's new in MuscleTrack 0.3.11:
 - Copy a previous workout: start a new log from an earlier session's exercises, sets and weights
 - A beating heart on the Home screen shows how your training is going
+- Complete back view in the 3D body map, with selected muscles lit up
 - New app icon: a heart with a measuring tape
