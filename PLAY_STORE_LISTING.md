@@ -16,6 +16,7 @@ Record exercises, sets, repetitions, load, workout duration and notes. Use the t
 
 Key features:
 - Workout logging with exercises, sets, repetitions and load
+- A built-in exercise list that shows the muscles each exercise trains
 - Training calendar showing completed workout days
 - Editable workout history
 - Training-volume summaries
@@ -44,6 +45,7 @@ What's new in MuscleTrack 0.3.12:
 - A personal welcome: tell MuscleTrack your name, age and gender
 - Edit your profile any time by tapping your initials at the top of Home
 - Body progress in 3D: see which muscles you trained this week or month, and which need work
+- Pick exercises from a built-in list; each one counts toward the muscles it trains
 
 ## Policy positioning
 General activity and fitness / workout logging only.
