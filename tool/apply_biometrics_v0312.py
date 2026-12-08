@@ -846,27 +846,33 @@ class HealthBiometricsCard extends StatelessWidget {
   const HealthBiometricsCard({super.key, required this.store});
 
   Future<void> _add(BuildContext context) async {
+    // Scroll-controlled and scrollable, so every choice fits on small
+    // screens and with large text (it overflowed at a fixed height).
     final type = await showModalBottomSheet<BiometricType>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
+      useSafeArea: true,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('Add a reading', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-            ),
-            for (final kind in BiometricKind.all)
-              ListTile(
-                leading: Icon(biometricIcon(kind.type)),
-                title: Text(kind.title),
-                subtitle: Text(kind.subtitle),
-                onTap: () => Navigator.pop(sheetContext, kind.type),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Padding(
+                padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text('Add a reading', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
               ),
-            const SizedBox(height: 8),
-          ],
+              for (final kind in BiometricKind.all)
+                ListTile(
+                  leading: Icon(biometricIcon(kind.type)),
+                  title: Text(kind.title),
+                  subtitle: Text(kind.subtitle),
+                  onTap: () => Navigator.pop(sheetContext, kind.type),
+                ),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -1082,6 +1088,32 @@ void main() {
     expect(db.readings.single.v1, 82.4);
     expect(find.textContaining('82.4 kg · '), findsOneWidget);
     expect(find.text('No readings yet'), findsNWidgets(4));
+  });
+
+  testWidgets('the Add a reading sheet fits a small phone with large text', (tester) async {
+    tester.view.physicalSize = const Size(720, 1280);
+    tester.view.devicePixelRatio = 2.0;
+    addTearDown(tester.view.reset);
+    final store = AppStore(_MemoryDb());
+    await tester.runAsync(store.load);
+    await tester.pumpWidget(MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.3)),
+        child: child!,
+      ),
+      home: Scaffold(body: ListView(children: [HealthBiometricsCard(store: store)])),
+    ));
+    await tester.pump();
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    // The last choice can be scrolled to and picked.
+    await tester.dragUntilVisible(find.text('LDL, HDL and non-HDL in mmol/L'),
+        find.byType(SingleChildScrollView), const Offset(0, -100));
+    await tester.tap(find.text('LDL, HDL and non-HDL in mmol/L'));
+    await tester.pumpAndSettle();
+    expect(find.text('New reading'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('blood pressure needs diastolic below systolic', (tester) async {
