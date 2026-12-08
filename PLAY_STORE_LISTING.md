@@ -30,16 +30,16 @@ Key features:
 - Health biometrics you enter: weight, blood pressure, fasting blood sugar, HbA1c and cholesterol (LDL, HDL, non-HDL), with trends over time
 - Body composition from your scale: body fat, muscle, bone, water, visceral fat and waist
 - A personal medication log (name, dose and date), marked on your biometric charts
-- Weekly health news: short summaries of new exercise research, by body part
-- Appearance settings: wallpaper, font colour, text size and font
+- Appearance settings: themes, wallpapers, accent and font colours, text size and fonts
+- Design your own avatar
 - Optional daily reminder (8 am by default)
 - Night mode
 - Local-only storage on the Android device
 - User-controlled deletion of locally stored records
 
-MuscleTrack is a general fitness and workout-tracking app. Health measurements and medications are recorded and charted as you enter them; MuscleTrack does not interpret them. It does not provide medical diagnosis, treatment or dosing advice, diet planning or disease-management functions. Health news summarises published research for general interest and is not health advice.
+MuscleTrack is a general fitness and workout-tracking app. Health measurements and medications are recorded and charted as you enter them; MuscleTrack does not interpret them. It does not provide medical diagnosis, treatment or dosing advice, diet planning or disease-management functions.
 
-MuscleTrack does not use advertising, analytics or a developer-operated cloud database. Your records remain on the device; the app only downloads the weekly news file.
+MuscleTrack does not use advertising, analytics or a developer-operated cloud database. Your records remain on the device.
 
 ## Suggested category
 Health & Fitness
@@ -49,11 +49,11 @@ Adults (18+)
 
 ## Release notes
 What's new in MuscleTrack 0.3.13:
-- Appearance: choose your wallpaper, font colour, text size and font
+- Design your own avatar: hair, face, glasses, outfit and more
+- Themes: one-tap looks, accent colours, wallpapers, fonts and text size
 - Medication log: name, dose and date, marked on your biometric charts
 - Body composition: body fat, muscle, bone, water, visceral fat and waist
-- Health news: weekly summaries of new exercise research by body part
 - Your daily reminder now comes at 8 am (change it in More)
 
 ## Policy positioning
-General fitness and workout logging, with user-entered health measurements, a personal medication log and trends, plus weekly research summaries for general interest. No diagnosis, target ranges, treatment or dosing advice, or disease management.
+General fitness and workout logging, with user-entered health measurements, a personal medication log and trends. No diagnosis, target ranges, treatment or dosing advice, or disease management.

@@ -102,9 +102,9 @@ jobs:
         if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_morning_reminder_v0313.py
 
-      - name: Apply v0.3.13 health news
+      - name: Apply v0.3.13 avatar
         if: ${{ inputs.release != '0.3.12' }}
-        run: python tool/apply_health_news_v0313.py
+        run: python tool/apply_avatar_v0313.py
 
       - name: Set Play version
         run: |
@@ -122,10 +122,6 @@ jobs:
 
       - name: Install app icon
         run: python tool/configure_app_icon_android.py
-
-      - name: Configure health news
-        if: ${{ inputs.release != '0.3.12' }}
-        run: python tool/configure_news_android.py
 
       - name: Validate signing secrets
         env:

@@ -88,8 +88,8 @@ jobs:
       - name: Apply v0.3.13 morning reminder
         run: python tool/apply_morning_reminder_v0313.py
 
-      - name: Apply v0.3.13 health news
-        run: python tool/apply_health_news_v0313.py
+      - name: Apply v0.3.13 avatar
+        run: python tool/apply_avatar_v0313.py
 
       - name: Create Android runner
         run: |
@@ -106,9 +106,6 @@ jobs:
 
       - name: Install app icon
         run: python tool/configure_app_icon_android.py
-
-      - name: Configure health news
-        run: python tool/configure_news_android.py
 
       - name: Write app version
         run: python tool/write_app_version.py

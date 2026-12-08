@@ -2,13 +2,18 @@
 """v0.3.13: appearance settings.
 
 More > Appearance lets users choose, per device:
-  - wallpaper: Default or a soft gradient (Mint, Sky, Sunrise, Lavender,
-    Sand, Rose), each with its own night-mode colours
-  - font colour: Default, Charcoal, Navy, Forest, Plum or Cocoa (a light
-    variant is used in night mode)
+  - a one-tap theme (Classic, Ocean, Sunset, Forest, Berry, Lavender,
+    Desert, Steel or Citrus) that sets the four choices below together
+  - wallpaper: Default or one of 12 soft gradients, each with its own
+    night-mode colours
+  - accent colour for buttons and highlights: Default, Green, Ocean,
+    Violet, Coral, Amber, Teal, Pink or Graphite
+  - font colour: Default, Charcoal, Navy, Forest, Plum, Cocoa, Teal,
+    Burgundy, Indigo or Slate (a light variant is used in night mode)
   - text size: Small, Default, Large or Extra large
-  - font: Default (Roboto), Atkinson Hyperlegible (easy to read), Lato,
-    PT Serif or Comic Neue, bundled under the SIL Open Font License
+  - font: Default (Roboto), Atkinson Hyperlegible, Lato, Poppins, Barlow,
+    PT Serif, Space Mono, Comic Neue or Patrick Hand, bundled under the
+    SIL Open Font License
 A preview at the top shows the choices; night mode can be switched there
 too. The wallpaper is painted behind each page (so pages stay opaque
 during transitions); text size scales on top of the phone's own setting.
@@ -30,7 +35,9 @@ def patch(path, old, new, count=1):
 
 for font in ['AtkinsonHyperlegible-Regular.ttf', 'AtkinsonHyperlegible-Bold.ttf', 'Lato-Regular.ttf',
              'Lato-Bold.ttf', 'Lato-Black.ttf', 'PT_Serif-Web-Regular.ttf', 'PT_Serif-Web-Bold.ttf',
-             'ComicNeue-Regular.ttf', 'ComicNeue-Bold.ttf']:
+             'ComicNeue-Regular.ttf', 'ComicNeue-Bold.ttf', 'Poppins-Regular.ttf', 'Poppins-Bold.ttf',
+             'Poppins-Black.ttf', 'Barlow-Regular.ttf', 'Barlow-Bold.ttf', 'SpaceMono-Regular.ttf',
+             'SpaceMono-Bold.ttf', 'PatrickHand-Regular.ttf']:
     if not (ROOT/'assets/fonts'/font).exists():
         raise SystemExit(f'missing assets/fonts/{font}')
 
@@ -62,6 +69,26 @@ patch('pubspec.yaml', '''  assets:
         - asset: assets/fonts/ComicNeue-Regular.ttf
         - asset: assets/fonts/ComicNeue-Bold.ttf
           weight: 700
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Regular.ttf
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Poppins-Black.ttf
+          weight: 900
+    - family: Barlow
+      fonts:
+        - asset: assets/fonts/Barlow-Regular.ttf
+        - asset: assets/fonts/Barlow-Bold.ttf
+          weight: 700
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/SpaceMono-Regular.ttf
+        - asset: assets/fonts/SpaceMono-Bold.ttf
+          weight: 700
+    - family: PatrickHand
+      fonts:
+        - asset: assets/fonts/PatrickHand-Regular.ttf
 ''')
 
 (ROOT/'lib/appearance.dart').write_text(r'''import 'package:flutter/foundation.dart';
@@ -92,6 +119,31 @@ class FontColourPreset {
   Color? forBrightness(Brightness b) => b == Brightness.dark ? dark : light;
 }
 
+class AccentPreset {
+  final String id;
+  final String name;
+
+  /// Null keeps the theme's own colours (green by day, blue at night).
+  final Color? light;
+  final Color? dark;
+
+  const AccentPreset(this.id, this.name, [this.light, this.dark]);
+
+  Color? forBrightness(Brightness b) => b == Brightness.dark ? dark : light;
+}
+
+/// A named combination of wallpaper, accent, font colour and font.
+class ThemePreset {
+  final String id;
+  final String name;
+  final String wallpaper;
+  final String accent;
+  final String fontColour;
+  final String font;
+
+  const ThemePreset(this.id, this.name, this.wallpaper, this.accent, this.fontColour, this.font);
+}
+
 class FontPreset {
   final String id;
   final String name;
@@ -111,6 +163,40 @@ const wallpapers = [
   WallpaperPreset('lavender', 'Lavender', [Color(0xFFEAE1FF), Color(0xFFFAF7FF)], [Color(0xFF1A1430), Color(0xFF0B111A)]),
   WallpaperPreset('sand', 'Sand', [Color(0xFFF3E9D2), Color(0xFFFCFAF4)], [Color(0xFF211C12), Color(0xFF0B111A)]),
   WallpaperPreset('rose', 'Rose', [Color(0xFFFFDDE7), Color(0xFFFFF7F9)], [Color(0xFF2B111C), Color(0xFF0B111A)]),
+  WallpaperPreset('ocean', 'Ocean', [Color(0xFFC9DFFF), Color(0xFFEEF5FF)], [Color(0xFF0A1B36), Color(0xFF0B111A)]),
+  WallpaperPreset('peach', 'Peach', [Color(0xFFFFD9C2), Color(0xFFFFF5EC)], [Color(0xFF2C190F), Color(0xFF0B111A)]),
+  WallpaperPreset('citrus', 'Citrus', [Color(0xFFE6F5BE), Color(0xFFFBFDF0)], [Color(0xFF17200B), Color(0xFF0B111A)]),
+  WallpaperPreset('slate', 'Slate', [Color(0xFFDDE3EA), Color(0xFFF6F8FA)], [Color(0xFF161C26), Color(0xFF0B111A)]),
+  WallpaperPreset('aurora', 'Aurora', [Color(0xFFD3F5E8), Color(0xFFE4E0FF), Color(0xFFF7F8FF)],
+      [Color(0xFF0B2A23), Color(0xFF1B1838), Color(0xFF0B111A)]),
+  WallpaperPreset('dusk', 'Dusk', [Color(0xFFE4D9FF), Color(0xFFFFDFD0), Color(0xFFFFF8F2)],
+      [Color(0xFF1F1735), Color(0xFF2B1812), Color(0xFF0B111A)]),
+];
+
+/// White text on each light accent is at least 4.5:1; dark text on each
+/// night accent at least 7:1.
+const accents = [
+  AccentPreset('default', 'Default'),
+  AccentPreset('green', 'Green', Color(0xFF067A57), Color(0xFF5FD4A0)),
+  AccentPreset('ocean', 'Ocean', Color(0xFF1E6FD9), Color(0xFF7DB8FF)),
+  AccentPreset('violet', 'Violet', Color(0xFF6A4CE2), Color(0xFFB9A8FF)),
+  AccentPreset('coral', 'Coral', Color(0xFFC63A2E), Color(0xFFFF9C8F)),
+  AccentPreset('amber', 'Amber', Color(0xFF9A5800), Color(0xFFFFC266)),
+  AccentPreset('teal', 'Teal', Color(0xFF00796B), Color(0xFF5FD4C4)),
+  AccentPreset('pink', 'Pink', Color(0xFFC2185B), Color(0xFFFF8FB8)),
+  AccentPreset('graphite', 'Graphite', Color(0xFF37474F), Color(0xFFB0BEC5)),
+];
+
+const themePresets = [
+  ThemePreset('classic', 'Classic', 'default', 'default', 'default', 'default'),
+  ThemePreset('ocean', 'Ocean', 'ocean', 'ocean', 'navy', 'lato'),
+  ThemePreset('sunset', 'Sunset', 'dusk', 'coral', 'cocoa', 'poppins'),
+  ThemePreset('forest', 'Forest', 'mint', 'teal', 'forest', 'serif'),
+  ThemePreset('berry', 'Berry', 'rose', 'pink', 'plum', 'poppins'),
+  ThemePreset('lavender', 'Lavender', 'lavender', 'violet', 'indigo', 'atkinson'),
+  ThemePreset('desert', 'Desert', 'sand', 'amber', 'cocoa', 'barlow'),
+  ThemePreset('steel', 'Steel', 'slate', 'graphite', 'charcoal', 'spacemono'),
+  ThemePreset('citrus', 'Citrus', 'citrus', 'green', 'forest', 'casual'),
 ];
 
 /// Each colour is at least 7:1 against the light wallpapers (light) and
@@ -122,6 +208,10 @@ const fontColours = [
   FontColourPreset('forest', 'Forest', Color(0xFF123D2E), Color(0xFFBFE8D5)),
   FontColourPreset('plum', 'Plum', Color(0xFF4A1942), Color(0xFFF0CDEB)),
   FontColourPreset('cocoa', 'Cocoa', Color(0xFF4A2C1A), Color(0xFFF1D9C7)),
+  FontColourPreset('teal', 'Teal', Color(0xFF0B4F4A), Color(0xFFB2EDE6)),
+  FontColourPreset('burgundy', 'Burgundy', Color(0xFF5A1A2B), Color(0xFFF5C6D3)),
+  FontColourPreset('indigo', 'Indigo', Color(0xFF2A2A6E), Color(0xFFCFCFFF)),
+  FontColourPreset('slate', 'Slate', Color(0xFF2F3E4E), Color(0xFFD5DEE8)),
 ];
 
 const textSizes = <(double, String)>[
@@ -135,8 +225,12 @@ const fonts = [
   FontPreset('default', 'Default', 'Roboto, the standard Android font'),
   FontPreset('atkinson', 'Atkinson Hyperlegible', 'Designed to be easy to read', 'AtkinsonHyperlegible'),
   FontPreset('lato', 'Lato', 'Clean and friendly', 'Lato'),
+  FontPreset('poppins', 'Poppins', 'Modern and geometric', 'Poppins'),
+  FontPreset('barlow', 'Barlow', 'Sporty and compact', 'Barlow'),
   FontPreset('serif', 'PT Serif', 'A classic book style', 'PTSerif'),
-  FontPreset('casual', 'Comic Neue', 'Casual and handwritten', 'ComicNeue'),
+  FontPreset('spacemono', 'Space Mono', 'Techy and monospaced', 'SpaceMono'),
+  FontPreset('casual', 'Comic Neue', 'Casual and light-hearted', 'ComicNeue'),
+  FontPreset('handwritten', 'Patrick Hand', 'Handwritten', 'PatrickHand'),
 ];
 
 T _byId<T>(List<T> list, String id, String Function(T) idOf) =>
@@ -151,14 +245,30 @@ class AppearanceController extends ChangeNotifier {
   static const _fontColourKey = 'muscletrack_font_colour';
   static const _textSizeKey = 'muscletrack_text_size';
   static const _fontKey = 'muscletrack_font';
+  static const _accentKey = 'muscletrack_accent';
 
   WallpaperPreset wallpaper = wallpapers.first;
   FontColourPreset fontColour = fontColours.first;
   double textScale = 1.0;
   FontPreset font = fonts.first;
+  AccentPreset accent = accents.first;
 
   bool get isDefault =>
-      wallpaper == wallpapers.first && fontColour == fontColours.first && textScale == 1.0 && font == fonts.first;
+      wallpaper == wallpapers.first &&
+      fontColour == fontColours.first &&
+      textScale == 1.0 &&
+      font == fonts.first &&
+      accent == accents.first;
+
+  /// The theme whose four choices are all in use, if any.
+  ThemePreset? get currentTheme {
+    for (final p in themePresets) {
+      if (p.wallpaper == wallpaper.id && p.accent == accent.id && p.fontColour == fontColour.id && p.font == font.id) {
+        return p;
+      }
+    }
+    return null;
+  }
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -167,6 +277,7 @@ class AppearanceController extends ChangeNotifier {
     final scale = prefs.getDouble(_textSizeKey) ?? 1.0;
     textScale = textSizes.any((s) => s.$1 == scale) ? scale : 1.0;
     font = _byId(fonts, prefs.getString(_fontKey) ?? '', (f) => f.id);
+    accent = _byId(accents, prefs.getString(_accentKey) ?? '', (c) => c.id);
   }
 
   Future<void> _save() async {
@@ -176,6 +287,21 @@ class AppearanceController extends ChangeNotifier {
     await prefs.setString(_fontColourKey, fontColour.id);
     await prefs.setDouble(_textSizeKey, textScale);
     await prefs.setString(_fontKey, font.id);
+    await prefs.setString(_accentKey, accent.id);
+  }
+
+  Future<void> setAccent(AccentPreset value) async {
+    accent = value;
+    await _save();
+  }
+
+  /// Sets wallpaper, accent, font colour and font together; text size stays.
+  Future<void> applyTheme(ThemePreset p) async {
+    wallpaper = _byId(wallpapers, p.wallpaper, (w) => w.id);
+    accent = _byId(accents, p.accent, (c) => c.id);
+    fontColour = _byId(fontColours, p.fontColour, (c) => c.id);
+    font = _byId(fonts, p.font, (f) => f.id);
+    await _save();
   }
 
   Future<void> setWallpaper(WallpaperPreset value) async {
@@ -203,6 +329,7 @@ class AppearanceController extends ChangeNotifier {
     fontColour = fontColours.first;
     textScale = 1.0;
     font = fonts.first;
+    accent = accents.first;
     await _save();
   }
 }
@@ -211,6 +338,25 @@ class AppearanceController extends ChangeNotifier {
 ThemeData applyAppearance(ThemeData base, [AppearanceController? controller]) {
   final a = controller ?? AppearanceController.instance;
   var theme = base;
+  final accent = a.accent.forBrightness(base.brightness);
+  if (accent != null) {
+    final dark = base.brightness == Brightness.dark;
+    final seeded = ColorScheme.fromSeed(seedColor: accent, brightness: base.brightness);
+    theme = theme.copyWith(
+      colorScheme: theme.colorScheme.copyWith(
+        primary: accent,
+        onPrimary: dark ? const Color(0xFF07121F) : Colors.white,
+        primaryContainer: seeded.primaryContainer,
+        onPrimaryContainer: seeded.onPrimaryContainer,
+        secondary: seeded.secondary,
+        onSecondary: seeded.onSecondary,
+        secondaryContainer: seeded.secondaryContainer,
+        onSecondaryContainer: seeded.onSecondaryContainer,
+        tertiary: seeded.tertiary,
+      ),
+      navigationBarTheme: theme.navigationBarTheme.copyWith(indicatorColor: seeded.secondaryContainer),
+    );
+  }
   final colour = a.fontColour.forBrightness(base.brightness);
   final family = a.font.family;
   if (colour != null || family != null) {
@@ -287,6 +433,10 @@ void registerFontLicenses() {
     'Lato': 'OFL-lato.txt',
     'PT Serif': 'OFL-ptserif.txt',
     'Comic Neue': 'OFL-comicneue.txt',
+    'Poppins': 'OFL-poppins.txt',
+    'Barlow': 'OFL-barlow.txt',
+    'Space Mono': 'OFL-spacemono.txt',
+    'Patrick Hand': 'OFL-patrickhand.txt',
   };
   LicenseRegistry.addLicense(() async* {
     for (final entry in files.entries) {
@@ -347,6 +497,20 @@ class AppearanceScreen extends StatelessWidget {
                   onChanged: (_) => ThemeController.instance.toggle(),
                 ),
               ),
+              heading('Themes'),
+              SizedBox(
+                height: 104,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: [
+                    for (final p in themePresets)
+                      Padding(
+                        padding: const EdgeInsets.only(right: 10),
+                        child: _ThemeTile(preset: p, selected: a.currentTheme == p, dark: dark),
+                      ),
+                  ],
+                ),
+              ),
               heading('Wallpaper'),
               Wrap(
                 spacing: 12,
@@ -367,6 +531,24 @@ class AppearanceScreen extends StatelessWidget {
                                 colors: dark ? w.dark! : w.light!,
                               ),
                       ),
+                    ),
+                ],
+              ),
+              heading('Accent colour'),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final c in accents)
+                    ChoiceChip(
+                      avatar: CircleAvatar(
+                        radius: 9,
+                        backgroundColor: c.forBrightness(theme.brightness) ??
+                            (dark ? const Color(0xFF5AA9FF) : const Color(0xFF079669)),
+                      ),
+                      label: Text(c.name),
+                      selected: a.accent == c,
+                      onSelected: (_) => a.setAccent(c),
                     ),
                 ],
               ),
@@ -439,6 +621,68 @@ class AppearanceScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+class _ThemeTile extends StatelessWidget {
+  final ThemePreset preset;
+  final bool selected;
+  final bool dark;
+
+  const _ThemeTile({required this.preset, required this.selected, required this.dark});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final wallpaper = wallpapers.firstWhere((w) => w.id == preset.wallpaper);
+    final accent = accents.firstWhere((c) => c.id == preset.accent).forBrightness(dark ? Brightness.dark : Brightness.light) ??
+        (dark ? const Color(0xFF5AA9FF) : const Color(0xFF079669));
+    final ink = fontColours.firstWhere((c) => c.id == preset.fontColour).forBrightness(dark ? Brightness.dark : Brightness.light) ??
+        (dark ? const Color(0xFFEEF3FA) : const Color(0xFF17312A));
+    final family = fonts.firstWhere((f) => f.id == preset.font).family;
+    final colors = wallpaper.light == null ? null : (dark ? wallpaper.dark! : wallpaper.light!);
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${preset.name} theme',
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => AppearanceController.instance.applyTheme(preset),
+        child: Container(
+          width: 96,
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: colors == null ? scheme.surface : null,
+            gradient: colors == null
+                ? null
+                : LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: selected ? scheme.primary : scheme.outline, width: selected ? 3 : 1),
+          ),
+          child: ExcludeSemantics(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Aa', style: TextStyle(fontFamily: family, fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
+                const Spacer(),
+                Container(
+                  height: 10,
+                  width: 40,
+                  decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(5)),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  preset.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(fontFamily: family, fontSize: 12, fontWeight: FontWeight.w700, color: ink),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -604,12 +848,48 @@ void main() {
     expect(a.wallpaper.id, 'mint');
   });
 
+  test('accent colours and one-tap themes', () async {
+    await a.setAccent(accents.firstWhere((c) => c.id == 'violet'));
+    final light = applyAppearance(buildAppTheme());
+    final dark = applyAppearance(buildDarkAppTheme());
+    expect(light.colorScheme.primary, const Color(0xFF6A4CE2));
+    expect(light.colorScheme.onPrimary, Colors.white);
+    expect(dark.colorScheme.primary, const Color(0xFFB9A8FF));
+    expect(() => ThemeData.lerp(light, dark, .5), returnsNormally);
+
+    final sunset = themePresets.firstWhere((p) => p.id == 'sunset');
+    await a.setTextScale(1.15);
+    await a.applyTheme(sunset);
+    expect(a.wallpaper.id, 'dusk');
+    expect(a.accent.id, 'coral');
+    expect(a.fontColour.id, 'cocoa');
+    expect(a.font.family, 'Poppins');
+    expect(a.textScale, 1.15); // text size is kept
+    expect(a.currentTheme, sunset);
+    await a.setFontColour(fontColours.first);
+    expect(a.currentTheme, isNull);
+
+    // Every theme refers to real choices.
+    for (final p in themePresets) {
+      expect(wallpapers.map((w) => w.id), contains(p.wallpaper));
+      expect(accents.map((c) => c.id), contains(p.accent));
+      expect(fontColours.map((c) => c.id), contains(p.fontColour));
+      expect(fonts.map((f) => f.id), contains(p.font));
+    }
+  });
+
   testWidgets('the Appearance screen changes the choices', (tester) async {
-    tester.view.physicalSize = const Size(1200, 3600);
+    tester.view.physicalSize = const Size(1200, 8000);
     tester.view.devicePixelRatio = 2.0;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(MaterialApp(theme: applyAppearance(buildAppTheme()), home: const AppearanceScreen()));
     await tester.pump();
+    await tester.tap(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'Ocean theme'));
+    await tester.pump();
+    expect(a.currentTheme?.id, 'ocean');
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Teal').first);
+    await tester.pump();
+    expect(a.accent.id, 'teal');
     await tester.tap(find.text('Lato'));
     await tester.pump();
     expect(a.font.id, 'lato');

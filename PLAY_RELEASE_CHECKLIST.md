@@ -32,8 +32,9 @@
 - [x] Health biometrics on Home: weight (kg), blood pressure (mmHg), fasting blood sugar (mmol/L), HbA1c (% with mmol/mol) and cholesterol LDL/HDL/non-HDL (mmol/L); trends from 1 week to 10 years; values are recorded and charted only (no ranges, flags or advice)
 - [x] Body composition (body fat %, muscle mass, bone mass, body water %, visceral fat rating, waist circumference cm), one chart per measure
 - [x] Medication log at the bottom of Home (name, dose, date; any medication, no presets); starts and dose changes are marked on the biometrics charts; no advice
-- [x] Appearance (More > Appearance): wallpaper, font colour, text size and font (Atkinson Hyperlegible, Lato, PT Serif, Comic Neue, bundled under the SIL Open Font License)
-- [x] Health news on Home: weekly research summaries by body part from docs/news/feed.json (GitHub Pages), cached for offline use, information only
+- [x] Appearance (More > Appearance): 9 one-tap themes, 13 wallpapers, 9 accent colours, 10 font colours, 4 text sizes and 9 fonts (Atkinson Hyperlegible, Lato, Poppins, Barlow, PT Serif, Space Mono, Comic Neue, Patrick Hand, bundled under the SIL Open Font License)
+- [x] Avatar designer (Your account > Design your avatar): skin, face, hair and colour, eyes, eyebrows, mouth, facial hair, glasses, headwear, outfit and colour, background; shown on Home and the account screen; saved on the device and removed with all app data
+- [x] More shows the exact version, e.g. "Version 0.3.13 (build 43)"
 - [x] Local SQLite storage (database v4 adds age and gender, v5 a per-set RPE column, v6 a biometrics table, v7 body composition columns and a medications table; existing data is kept)
 - [x] No meal or dietary logging
 - [x] No dosing advice, reminders to take medication or medication management
@@ -61,11 +62,9 @@ Run the **Google Play signed AAB** workflow and download the
    date; a personal record with no dosing advice or reminders).
 5. Data safety: the profile (name, age, gender), reminders, daily activity,
    health measurements, medication log and workouts stay on the device and are
-   not collected or shared. New in v0.3.13: the app downloads the weekly news
-   file from GitHub Pages. The request carries no personal information; GitHub
-   may log the device's IP address when serving it. Check this against Google's
-   Data safety guidance (ordinary content downloads are not usually declared).
-   Publish the updated docs/privacy-policy.html, which describes it.
+   not collected or shared. The app makes no network requests of its own
+   (apart from Google Play's in-app update check).
+   Publish the updated docs/privacy-policy.html.
    Publish the updated docs/privacy-policy.html, which now lists them.
 6. Notifications: the app asks for Android's notification permission once.
    No extra Play declaration is needed (no exact-alarm permission is used).
@@ -81,8 +80,8 @@ show when Play has a newer version than the one installed:
 
 ## Suggested release notes
 What's new in MuscleTrack 0.3.13:
-- Appearance: choose your wallpaper, font colour, text size and font
+- Design your own avatar: hair, face, glasses, outfit and more
+- Themes: one-tap looks, accent colours, wallpapers, fonts and text size
 - Medication log: name, dose and date, marked on your biometric charts
 - Body composition: body fat, muscle, bone, water, visceral fat and waist
-- Health news: weekly summaries of new exercise research by body part
 - Your daily reminder now comes at 8 am (change it in More)
