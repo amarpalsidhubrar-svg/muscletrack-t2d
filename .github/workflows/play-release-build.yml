@@ -1,4 +1,4 @@
-# MuscleTrack v0.3.12 Play build: same patch chain as the preview APK
+# MuscleTrack v0.3.13 Play build: same patch chain as the preview APK
 name: Google Play signed AAB
 
 on:
@@ -73,10 +73,28 @@ jobs:
       - name: Apply v0.3.12 health biometrics
         run: python tool/apply_biometrics_v0312.py
 
+      - name: Apply v0.3.13 version
+        run: python tool/apply_version_v0313.py
+
+      - name: Apply v0.3.13 body composition
+        run: python tool/apply_body_composition_v0313.py
+
+      - name: Apply v0.3.13 medication log
+        run: python tool/apply_medications_v0313.py
+
+      - name: Apply v0.3.13 appearance
+        run: python tool/apply_appearance_v0313.py
+
+      - name: Apply v0.3.13 morning reminder
+        run: python tool/apply_morning_reminder_v0313.py
+
+      - name: Apply v0.3.13 health news
+        run: python tool/apply_health_news_v0313.py
+
       - name: Set Play version
         run: |
-          sed -i 's/^version:.*/version: 0.3.12+42/' pubspec.yaml
-          grep -x 'version: 0.3.12+42' pubspec.yaml
+          sed -i 's/^version:.*/version: 0.3.13+43/' pubspec.yaml
+          grep -x 'version: 0.3.13+43' pubspec.yaml
 
       - name: Create Android runner
         run: |
@@ -88,6 +106,9 @@ jobs:
 
       - name: Install app icon
         run: python tool/configure_app_icon_android.py
+
+      - name: Configure health news
+        run: python tool/configure_news_android.py
 
       - name: Validate signing secrets
         env:
@@ -146,6 +167,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v0312-play-aab
+          name: muscletrack-v0313-play-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30

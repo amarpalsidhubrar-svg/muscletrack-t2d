@@ -28,14 +28,18 @@ Key features:
 - Streaks, levels and a 3D body map of the muscles you train
 - A 3D body progress heat map with prompts for muscle groups you have not trained
 - Health biometrics you enter: weight, blood pressure, fasting blood sugar, HbA1c and cholesterol (LDL, HDL, non-HDL), with trends over time
-- Optional daily workout reminder
+- Body composition from your scale: body fat, muscle, bone, water, visceral fat and waist
+- A personal medication log (name, dose and date), marked on your biometric charts
+- Weekly health news: short summaries of new exercise research, by body part
+- Appearance settings: wallpaper, font colour, text size and font
+- Optional daily reminder (8 am by default)
 - Night mode
 - Local-only storage on the Android device
 - User-controlled deletion of locally stored records
 
-MuscleTrack is a general fitness and workout-tracking app. Health measurements are recorded and charted as you enter them; MuscleTrack does not interpret them. Version 0.3 does not provide medical diagnosis, treatment, medication management, diet planning or disease-management functions.
+MuscleTrack is a general fitness and workout-tracking app. Health measurements and medications are recorded and charted as you enter them; MuscleTrack does not interpret them. It does not provide medical diagnosis, treatment or dosing advice, diet planning or disease-management functions. Health news summarises published research for general interest and is not health advice.
 
-Version 0.3 does not use advertising, analytics or a developer-operated cloud database. Workout records remain on the device.
+MuscleTrack does not use advertising, analytics or a developer-operated cloud database. Your records remain on the device; the app only downloads the weekly news file.
 
 ## Suggested category
 Health & Fitness
@@ -44,13 +48,12 @@ Health & Fitness
 Adults (18+)
 
 ## Release notes
-What's new in MuscleTrack 0.3.12:
-- Personal profile: name, age and gender; edit it from your initials on Home
-- Health biometrics: weight, blood pressure, fasting blood sugar, HbA1c and cholesterol, with trends
-- Body progress in 3D: the muscles you trained this week or month
-- Strength stats and charts for each muscle group, from 1 week to 10 years
-- Exercise list that knows the muscles each exercise trains
-- RPE for every set
+What's new in MuscleTrack 0.3.13:
+- Appearance: choose your wallpaper, font colour, text size and font
+- Medication log: name, dose and date, marked on your biometric charts
+- Body composition: body fat, muscle, bone, water, visceral fat and waist
+- Health news: weekly summaries of new exercise research by body part
+- Your daily reminder now comes at 8 am (change it in More)
 
 ## Policy positioning
-General fitness and workout logging, with user-entered health measurements and trends. No diagnosis, target ranges, treatment advice or disease management.
+General fitness and workout logging, with user-entered health measurements, a personal medication log and trends, plus weekly research summaries for general interest. No diagnosis, target ranges, treatment or dosing advice, or disease management.

@@ -1,9 +1,9 @@
-# MuscleTrack v0.3.12 — Google Play release checklist
+# MuscleTrack v0.3.13 — Google Play release checklist
 
 ## Technical release readiness
 - [x] Display name: MuscleTrack
 - [x] Existing package/application ID retained: `au.com.muscletrack.t2d`
-- [x] Version: `0.3.12+42` (previous Play build: `0.3.11+41`)
+- [x] Version: `0.3.13+43` (previous Play build: `0.3.12+42`)
 - [x] Target API 36
 - [x] Same patch chain as the preview APK
 - [x] Workout-only user interface
@@ -14,7 +14,7 @@
 - [x] Workout timer
 - [x] Daily activity entered manually from a smartwatch (steps, active minutes, active kcal)
 - [x] Blue night mode
-- [x] Daily workout reminder (local notification, on/off and time in More)
+- [x] Daily workout reminder (local notification, on/off and time in More); default 8:00 am with a "Good morning" message, skipped on days already logged
 - [x] In-app updates from Google Play (background download, then Restart)
 - [x] Beating-heart animation in the Home greeting card
 - [x] Copy a previous workout into a new entry (Log Workout and Workout history)
@@ -30,19 +30,23 @@
 - [x] Strength stats: Body progress > Stats shows sessions and strength change per muscle group over 1 week, 1 month, 6 months, 1-5 or 10 years (e1RM of each listed exercise, first vs latest workout of the period; bodyweight exercises compare reps)
 - [x] Strength chart: tapping a muscle group in Stats opens a kg-over-time line chart per exercise (heaviest weight lifted or estimated 1RM), touch for a workout's values
 - [x] Health biometrics on Home: weight (kg), blood pressure (mmHg), fasting blood sugar (mmol/L), HbA1c (% with mmol/mol) and cholesterol LDL/HDL/non-HDL (mmol/L); trends from 1 week to 10 years; values are recorded and charted only (no ranges, flags or advice)
-- [x] Local SQLite storage (database v4 adds age and gender, v5 a per-set RPE column, v6 a biometrics table; existing data is kept)
+- [x] Body composition (body fat %, muscle mass, bone mass, body water %, visceral fat rating, waist circumference cm), one chart per measure
+- [x] Medication log at the bottom of Home (name, dose, date; any medication, no presets); starts and dose changes are marked on the biometrics charts; no advice
+- [x] Appearance (More > Appearance): wallpaper, font colour, text size and font (Atkinson Hyperlegible, Lato, PT Serif, Comic Neue, bundled under the SIL Open Font License)
+- [x] Health news on Home: weekly research summaries by body part from docs/news/feed.json (GitHub Pages), cached for offline use, information only
+- [x] Local SQLite storage (database v4 adds age and gender, v5 a per-set RPE column, v6 a biometrics table, v7 body composition columns and a medications table; existing data is kept)
 - [x] No meal or dietary logging
-- [x] No medication logging
+- [x] No dosing advice, reminders to take medication or medication management
 - [x] No disease-management interface
 - [x] No advertising or analytics in this version
 - [x] Updated privacy-policy text
 
 ## Build
 Run the **Google Play signed AAB** workflow and download the
-`muscletrack-v0312-play-aab` artifact. The `.aab` inside is the file to upload.
+`muscletrack-v0313-play-aab` artifact. The `.aab` inside is the file to upload.
 
 ## Play Console
-1. Upload the signed v0.3.12 AAB to the track you are rolling out to.
+1. Upload the signed v0.3.13 AAB to the track you are rolling out to.
 2. Paste the release notes below.
 3. Update screenshots to show the current interface, including night mode.
    In Store listing, replace the app icon with `tool/icon/play_store_icon_512.png`
@@ -52,9 +56,16 @@ Run the **Google Play signed AAB** workflow and download the
    the user records (body weight, blood pressure, blood glucose, HbA1c and
    cholesterol) alongside workout logging. The app records and charts these
    values only: it gives no diagnosis, targets or treatment advice.
-5. Data safety: no change needed. The profile (name, age, gender), reminders,
-   daily activity, health measurements and workouts stay on the device and are
-   not collected or shared.
+   For v0.3.13 also add body composition (body fat, muscle, bone, water,
+   visceral fat, waist) and the user's own medication log (name, dose,
+   date; a personal record with no dosing advice or reminders).
+5. Data safety: the profile (name, age, gender), reminders, daily activity,
+   health measurements, medication log and workouts stay on the device and are
+   not collected or shared. New in v0.3.13: the app downloads the weekly news
+   file from GitHub Pages. The request carries no personal information; GitHub
+   may log the device's IP address when serving it. Check this against Google's
+   Data safety guidance (ordinary content downloads are not usually declared).
+   Publish the updated docs/privacy-policy.html, which describes it.
    Publish the updated docs/privacy-policy.html, which now lists them.
 6. Notifications: the app asks for Android's notification permission once.
    No extra Play declaration is needed (no exact-alarm permission is used).
@@ -69,10 +80,9 @@ show when Play has a newer version than the one installed:
    with a Restart button.
 
 ## Suggested release notes
-What's new in MuscleTrack 0.3.12:
-- Personal profile: name, age and gender; edit it from your initials on Home
-- Health biometrics: weight, blood pressure, fasting blood sugar, HbA1c and cholesterol, with trends
-- Body progress in 3D: the muscles you trained this week or month
-- Strength stats and charts for each muscle group, from 1 week to 10 years
-- Exercise list that knows the muscles each exercise trains
-- RPE for every set
+What's new in MuscleTrack 0.3.13:
+- Appearance: choose your wallpaper, font colour, text size and font
+- Medication log: name, dose and date, marked on your biometric charts
+- Body composition: body fat, muscle, bone, water, visceral fat and waist
+- Health news: weekly summaries of new exercise research by body part
+- Your daily reminder now comes at 8 am (change it in More)

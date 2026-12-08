@@ -1,4 +1,4 @@
-name: MuscleTrack v0.3.12 profile and 3D body progress preview APK
+name: MuscleTrack v0.3.13 preview APK
 
 on:
   workflow_dispatch:
@@ -70,6 +70,24 @@ jobs:
       - name: Apply v0.3.12 health biometrics
         run: python tool/apply_biometrics_v0312.py
 
+      - name: Apply v0.3.13 version
+        run: python tool/apply_version_v0313.py
+
+      - name: Apply v0.3.13 body composition
+        run: python tool/apply_body_composition_v0313.py
+
+      - name: Apply v0.3.13 medication log
+        run: python tool/apply_medications_v0313.py
+
+      - name: Apply v0.3.13 appearance
+        run: python tool/apply_appearance_v0313.py
+
+      - name: Apply v0.3.13 morning reminder
+        run: python tool/apply_morning_reminder_v0313.py
+
+      - name: Apply v0.3.13 health news
+        run: python tool/apply_health_news_v0313.py
+
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh
@@ -85,6 +103,9 @@ jobs:
 
       - name: Install app icon
         run: python tool/configure_app_icon_android.py
+
+      - name: Configure health news
+        run: python tool/configure_news_android.py
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
@@ -115,6 +136,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v0312-preview-apk
+          name: muscletrack-v0313-preview-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 30
