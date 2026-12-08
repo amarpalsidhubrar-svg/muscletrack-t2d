@@ -33,7 +33,7 @@
 - [x] Body composition (body fat %, muscle mass, bone mass, body water %, visceral fat rating, waist circumference cm), one chart per measure
 - [x] Medication log at the bottom of Home (name, dose, date; any medication, no presets); starts and dose changes are marked on the biometrics charts; no advice
 - [x] Appearance (More > Appearance): 9 one-tap themes, 13 wallpapers, 9 accent colours, 10 font colours, 4 text sizes and 9 fonts (Atkinson Hyperlegible, Lato, Poppins, Barlow, PT Serif, Space Mono, Comic Neue, Patrick Hand, bundled under the SIL Open Font License)
-- [x] Avatar designer (Your account > Design your avatar): skin, face, hair and colour, eyes, eyebrows, mouth, facial hair, glasses, headwear, outfit and colour, background; shown on Home and the account screen; saved on the device and removed with all app data
+- [x] Avatar designer (Your account > Design your avatar): 50 3D portraits (25 men, 25 women) filtered by men/women and hairstyle, with skin (8), hair (12) and eye (7) colours; or a drawn avatar (skin, face, hair and colour, eyes, eyebrows, mouth, facial hair, glasses, headwear, outfit and colour, background); shown on Home and the account screen; saved on the device and removed with all app data
 - [x] More shows the exact version, e.g. "Version 0.3.13 (build 43)"
 - [x] Local SQLite storage (database v4 adds age and gender, v5 a per-set RPE column, v6 a biometrics table, v7 body composition columns and a medications table; existing data is kept)
 - [x] No meal or dietary logging
@@ -80,7 +80,7 @@ show when Play has a newer version than the one installed:
 
 ## Suggested release notes
 What's new in MuscleTrack 0.3.13:
-- Design your own avatar: hair, face, glasses, outfit and more
+- Your avatar: pick one of 50 3D portraits and change its skin, hair and eye colour, or draw your own
 - Themes: one-tap looks, accent colours, wallpapers, fonts and text size
 - Medication log: name, dose and date, marked on your biometric charts
 - Body composition: body fat, muscle, bone, water, visceral fat and waist

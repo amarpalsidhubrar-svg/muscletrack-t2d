@@ -31,7 +31,7 @@ Key features:
 - Body composition from your scale: body fat, muscle, bone, water, visceral fat and waist
 - A personal medication log (name, dose and date), marked on your biometric charts
 - Appearance settings: themes, wallpapers, accent and font colours, text size and fonts
-- Design your own avatar
+- Your own avatar: 50 3D portraits with your choice of skin, hair and eye colour, or a drawn avatar
 - Optional daily reminder (8 am by default)
 - Night mode
 - Local-only storage on the Android device
@@ -49,7 +49,7 @@ Adults (18+)
 
 ## Release notes
 What's new in MuscleTrack 0.3.13:
-- Design your own avatar: hair, face, glasses, outfit and more
+- Your avatar: pick one of 50 3D portraits and change its skin, hair and eye colour, or draw your own
 - Themes: one-tap looks, accent colours, wallpapers, fonts and text size
 - Medication log: name, dose and date, marked on your biometric charts
 - Body composition: body fat, muscle, bone, water, visceral fat and waist
