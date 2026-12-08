@@ -86,8 +86,26 @@ jobs:
       - name: Test
         run: flutter test
 
+      # Reuse downloaded Gradle and Android libraries between runs, so a build
+      # does not fetch everything from Maven Central (which rate-limits).
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('android/**/*.gradle*', 'android/gradle/wrapper/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: gradle-${{ runner.os }}-
+
       - name: Build preview APK
-        run: flutter build apk --debug
+        # Up to three tries: a library download can be refused (HTTP 429).
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --debug && exit 0
+            [ "$attempt" = 3 ] && break
+            echo "Build attempt $attempt failed; retrying in $((attempt * 60)) seconds"
+            sleep $((attempt * 60))
+          done
+          exit 1
 
       - uses: actions/upload-artifact@v4
         with:
