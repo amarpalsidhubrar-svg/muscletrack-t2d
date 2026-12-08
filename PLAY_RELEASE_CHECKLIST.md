@@ -27,6 +27,7 @@
 - [x] Body progress 3D view: weekly/monthly heat map (red > twice a week, orange up to twice, neutral untrained), % share badges, prompts for lagging muscle groups, colour legend
 - [x] Exercise list: 67 exercises in 6 groups, searchable, custom names allowed; each exercise's main muscles count toward Body progress (including older workouts with matching names)
 - [x] Set RPE: an RPE box on every set (slide a 1-10 bar; 10 = no reps left), (i) explains the scale; kept when editing, blank when copying a workout
+- [x] Strength stats: Body progress > Stats shows sessions and strength change per muscle group over 1 week, 1 month, 6 months, 1-5 or 10 years (e1RM of each listed exercise, first vs latest workout of the period; bodyweight exercises compare reps)
 - [x] Local SQLite storage (database v4 adds age and gender, v5 adds a per-set RPE column; existing data is kept)
 - [x] No meal or dietary logging
 - [x] No medication logging
@@ -63,8 +64,8 @@ show when Play has a newer version than the one installed:
 
 ## Suggested release notes
 What's new in MuscleTrack 0.3.12:
-- A personal welcome: tell MuscleTrack your name, age and gender
-- Edit your profile any time by tapping your initials at the top of Home
-- Body progress in 3D: see which muscles you trained this week or month, and which need work
-- Pick exercises from a built-in list; each one counts toward the muscles it trains
-- Rate each set with RPE: slide a bar from 1 to 10 to record how many reps you had left
+- Personal profile: your name, age and gender; edit it from your initials on Home
+- Body progress in 3D: see which muscles you trained this week or month
+- Strength stats: each muscle group's strength gain or loss over 1 week to 10 years
+- Pick exercises from a built-in list that knows the muscles each one trains
+- Rate each set with RPE: slide a bar from 1 to 10
