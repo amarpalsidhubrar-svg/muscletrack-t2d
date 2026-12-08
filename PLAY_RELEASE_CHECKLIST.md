@@ -28,6 +28,7 @@
 - [x] Exercise list: 67 exercises in 6 groups, searchable, custom names allowed; each exercise's main muscles count toward Body progress (including older workouts with matching names)
 - [x] Set RPE: an RPE box on every set (slide a 1-10 bar; 10 = no reps left), (i) explains the scale; kept when editing, blank when copying a workout
 - [x] Strength stats: Body progress > Stats shows sessions and strength change per muscle group over 1 week, 1 month, 6 months, 1-5 or 10 years (e1RM of each listed exercise, first vs latest workout of the period; bodyweight exercises compare reps)
+- [x] Strength chart: tapping a muscle group in Stats opens a kg-over-time line chart per exercise (heaviest weight lifted or estimated 1RM), touch for a workout's values
 - [x] Local SQLite storage (database v4 adds age and gender, v5 adds a per-set RPE column; existing data is kept)
 - [x] No meal or dietary logging
 - [x] No medication logging
@@ -66,6 +67,6 @@ show when Play has a newer version than the one installed:
 What's new in MuscleTrack 0.3.12:
 - Personal profile: your name, age and gender; edit it from your initials on Home
 - Body progress in 3D: see which muscles you trained this week or month
-- Strength stats: each muscle group's strength gain or loss over 1 week to 10 years
+- Strength stats: each muscle group's gain or loss over 1 week to 10 years, with a chart
 - Pick exercises from a built-in list that knows the muscles each one trains
 - Rate each set with RPE: slide a bar from 1 to 10
