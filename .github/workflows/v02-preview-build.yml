@@ -67,6 +67,9 @@ jobs:
       - name: Apply v0.3.12 strength chart
         run: python tool/apply_strength_chart_v0312.py
 
+      - name: Apply v0.3.12 health biometrics
+        run: python tool/apply_biometrics_v0312.py
+
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh

@@ -29,7 +29,8 @@
 - [x] Set RPE: an RPE box on every set (slide a 1-10 bar; 10 = no reps left), (i) explains the scale; kept when editing, blank when copying a workout
 - [x] Strength stats: Body progress > Stats shows sessions and strength change per muscle group over 1 week, 1 month, 6 months, 1-5 or 10 years (e1RM of each listed exercise, first vs latest workout of the period; bodyweight exercises compare reps)
 - [x] Strength chart: tapping a muscle group in Stats opens a kg-over-time line chart per exercise (heaviest weight lifted or estimated 1RM), touch for a workout's values
-- [x] Local SQLite storage (database v4 adds age and gender, v5 adds a per-set RPE column; existing data is kept)
+- [x] Health biometrics on Home: weight (kg), blood pressure (mmHg), fasting blood sugar (mmol/L), HbA1c (% with mmol/mol) and cholesterol LDL/HDL/non-HDL (mmol/L); trends from 1 week to 10 years; values are recorded and charted only (no ranges, flags or advice)
+- [x] Local SQLite storage (database v4 adds age and gender, v5 a per-set RPE column, v6 a biometrics table; existing data is kept)
 - [x] No meal or dietary logging
 - [x] No medication logging
 - [x] No disease-management interface
@@ -47,9 +48,13 @@ Run the **Google Play signed AAB** workflow and download the
    In Store listing, replace the app icon with `tool/icon/play_store_icon_512.png`
    (Play does not take the listing icon from the AAB).
 4. In the Health apps declaration, include manually entered daily activity
-   (steps, active minutes, active calories) alongside workout logging.
+   (steps, active minutes, active calories) and the new health measurements
+   the user records (body weight, blood pressure, blood glucose, HbA1c and
+   cholesterol) alongside workout logging. The app records and charts these
+   values only: it gives no diagnosis, targets or treatment advice.
 5. Data safety: no change needed. The profile (name, age, gender), reminders,
-   daily activity and workouts stay on the device and are not collected or shared.
+   daily activity, health measurements and workouts stay on the device and are
+   not collected or shared.
    Publish the updated docs/privacy-policy.html, which now lists them.
 6. Notifications: the app asks for Android's notification permission once.
    No extra Play declaration is needed (no exact-alarm permission is used).
@@ -65,8 +70,9 @@ show when Play has a newer version than the one installed:
 
 ## Suggested release notes
 What's new in MuscleTrack 0.3.12:
-- Personal profile: your name, age and gender; edit it from your initials on Home
-- Body progress in 3D: see which muscles you trained this week or month
-- Strength stats: each muscle group's gain or loss over 1 week to 10 years, with a chart
-- Pick exercises from a built-in list that knows the muscles each one trains
-- Rate each set with RPE: slide a bar from 1 to 10
+- Personal profile: name, age and gender; edit it from your initials on Home
+- Health biometrics: weight, blood pressure, fasting blood sugar, HbA1c and cholesterol, with trends
+- Body progress in 3D: the muscles you trained this week or month
+- Strength stats and charts for each muscle group, from 1 week to 10 years
+- Exercise list that knows the muscles each exercise trains
+- RPE for every set

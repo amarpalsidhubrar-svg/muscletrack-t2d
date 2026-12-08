@@ -27,12 +27,13 @@ Key features:
 - A personal profile with your name, age and gender
 - Streaks, levels and a 3D body map of the muscles you train
 - A 3D body progress heat map with prompts for muscle groups you have not trained
+- Health biometrics you enter: weight, blood pressure, fasting blood sugar, HbA1c and cholesterol (LDL, HDL, non-HDL), with trends over time
 - Optional daily workout reminder
 - Night mode
 - Local-only storage on the Android device
 - User-controlled deletion of locally stored records
 
-MuscleTrack is a general fitness and workout-tracking app. Version 0.3 does not provide medical diagnosis, treatment, medication management, diet planning or disease-management functions.
+MuscleTrack is a general fitness and workout-tracking app. Health measurements are recorded and charted as you enter them; MuscleTrack does not interpret them. Version 0.3 does not provide medical diagnosis, treatment, medication management, diet planning or disease-management functions.
 
 Version 0.3 does not use advertising, analytics or a developer-operated cloud database. Workout records remain on the device.
 
@@ -44,11 +45,12 @@ Adults (18+)
 
 ## Release notes
 What's new in MuscleTrack 0.3.12:
-- Personal profile: your name, age and gender; edit it from your initials on Home
-- Body progress in 3D: see which muscles you trained this week or month
-- Strength stats: each muscle group's gain or loss over 1 week to 10 years, with a chart
-- Pick exercises from a built-in list that knows the muscles each one trains
-- Rate each set with RPE: slide a bar from 1 to 10
+- Personal profile: name, age and gender; edit it from your initials on Home
+- Health biometrics: weight, blood pressure, fasting blood sugar, HbA1c and cholesterol, with trends
+- Body progress in 3D: the muscles you trained this week or month
+- Strength stats and charts for each muscle group, from 1 week to 10 years
+- Exercise list that knows the muscles each exercise trains
+- RPE for every set
 
 ## Policy positioning
-General activity and fitness / workout logging only.
+General fitness and workout logging, with user-entered health measurements and trends. No diagnosis, target ranges, treatment advice or disease management.
