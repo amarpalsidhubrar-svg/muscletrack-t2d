@@ -3,6 +3,12 @@ name: Google Play signed AAB
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: Version to build (0.3.12 stops before the v0.3.13 steps)
+        type: choice
+        options: ['0.3.13', '0.3.12']
+        default: '0.3.13'
   push:
     branches: [ feature/v0.2-muscle-health ]
     paths:
@@ -73,28 +79,38 @@ jobs:
       - name: Apply v0.3.12 health biometrics
         run: python tool/apply_biometrics_v0312.py
 
+      - name: Apply v0.3.12 version display
+        run: python tool/apply_version_display_v0312.py
+
       - name: Apply v0.3.13 version
+        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_version_v0313.py
 
       - name: Apply v0.3.13 body composition
+        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_body_composition_v0313.py
 
       - name: Apply v0.3.13 medication log
+        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_medications_v0313.py
 
       - name: Apply v0.3.13 appearance
+        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_appearance_v0313.py
 
       - name: Apply v0.3.13 morning reminder
+        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_morning_reminder_v0313.py
 
       - name: Apply v0.3.13 health news
+        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_health_news_v0313.py
 
       - name: Set Play version
         run: |
-          sed -i 's/^version:.*/version: 0.3.13+43/' pubspec.yaml
-          grep -x 'version: 0.3.13+43' pubspec.yaml
+          if [ "${{ inputs.release }}" = "0.3.12" ]; then v='0.3.12+42'; else v='0.3.13+43'; fi
+          sed -i "s/^version:.*/version: $v/" pubspec.yaml
+          grep -x "version: $v" pubspec.yaml
 
       - name: Create Android runner
         run: |
@@ -108,6 +124,7 @@ jobs:
         run: python tool/configure_app_icon_android.py
 
       - name: Configure health news
+        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/configure_news_android.py
 
       - name: Validate signing secrets
@@ -138,6 +155,9 @@ jobs:
           EOF
           python3 tool/configure_release_signing.py
 
+      - name: Write app version
+        run: python tool/write_app_version.py
+
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
 
@@ -167,6 +187,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v0313-play-aab
+          name: muscletrack-v${{ inputs.release == '0.3.12' && '0312' || '0313' }}-play-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30

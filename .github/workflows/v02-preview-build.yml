@@ -70,6 +70,9 @@ jobs:
       - name: Apply v0.3.12 health biometrics
         run: python tool/apply_biometrics_v0312.py
 
+      - name: Apply v0.3.12 version display
+        run: python tool/apply_version_display_v0312.py
+
       - name: Apply v0.3.13 version
         run: python tool/apply_version_v0313.py
 
@@ -106,6 +109,9 @@ jobs:
 
       - name: Configure health news
         run: python tool/configure_news_android.py
+
+      - name: Write app version
+        run: python tool/write_app_version.py
 
       - name: Analyze
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
