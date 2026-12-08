@@ -61,6 +61,9 @@ jobs:
       - name: Apply v0.3.12 exercise list
         run: python tool/apply_exercise_catalog_v0312.py
 
+      - name: Apply v0.3.12 set RPE
+        run: python tool/apply_set_rpe_v0312.py
+
       - name: Set Play version
         run: |
           sed -i 's/^version:.*/version: 0.3.12+42/' pubspec.yaml

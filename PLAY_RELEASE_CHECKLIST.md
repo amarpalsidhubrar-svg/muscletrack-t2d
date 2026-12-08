@@ -26,7 +26,8 @@
 - [x] Personal profile: name, age and gender on the welcome page; edit from your initials on Home
 - [x] Body progress 3D view: weekly/monthly heat map (red > twice a week, orange up to twice, neutral untrained), % share badges, prompts for lagging muscle groups, colour legend
 - [x] Exercise list: 67 exercises in 6 groups, searchable, custom names allowed; each exercise's main muscles count toward Body progress (including older workouts with matching names)
-- [x] Local SQLite storage (database v4 adds age and gender; existing profiles are kept)
+- [x] Set RPE: an RPE box on every set (slide a 1-10 bar; 10 = no reps left), (i) explains the scale; kept when editing, blank when copying a workout
+- [x] Local SQLite storage (database v4 adds age and gender, v5 adds a per-set RPE column; existing data is kept)
 - [x] No meal or dietary logging
 - [x] No medication logging
 - [x] No disease-management interface
@@ -66,3 +67,4 @@ What's new in MuscleTrack 0.3.12:
 - Edit your profile any time by tapping your initials at the top of Home
 - Body progress in 3D: see which muscles you trained this week or month, and which need work
 - Pick exercises from a built-in list; each one counts toward the muscles it trains
+- Rate each set with RPE: slide a bar from 1 to 10 to record how many reps you had left
