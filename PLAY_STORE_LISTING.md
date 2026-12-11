@@ -49,11 +49,14 @@ Adults (18+)
 
 ## Release notes
 What's new in MuscleTrack 0.3.13:
-- Your avatar: pick one of 50 3D portraits and change its skin, hair and eye colour, or draw your own
-- Themes: one-tap looks, accent colours, wallpapers, fonts and text size
-- Medication log: name, dose and date, marked on your biometric charts
-- Body composition: body fat, muscle, bone, water, visceral fat and waist
-- Your daily reminder now comes at 8 am (change it in More)
+- Your avatar: pick one of 50 3D portraits and change its skin, hair and eye colour
+- Personal profile: name, age and gender
+- Health biometrics and body composition, with trends from 1 week to 10 years
+- Medication log, marked on your biometric charts
+- Body progress in 3D and strength charts for each muscle group
+- Exercise list and RPE for every set
+- Themes, fonts and text size
+- Daily reminder at 8 am
 
 ## Policy positioning
 General fitness and workout logging, with user-entered health measurements, a personal medication log and trends. No diagnosis, target ranges, treatment or dosing advice, or disease management.
