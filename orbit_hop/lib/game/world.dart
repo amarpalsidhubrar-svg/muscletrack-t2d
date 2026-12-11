@@ -1,16 +1,44 @@
 import 'dart:math' as math;
 
+import 'warp.dart';
+
 /// Pure game logic for Orbit Hop, kept free of Flutter so it can be unit tested.
 ///
 /// All distances are in "world units". Orbit 0 (the innermost) has radius
 /// [baseRadius]; each further orbit is [ringSpacing] further out. The painter
 /// scales world units to screen pixels.
-enum GamePhase { ready, playing, roundClear, over }
+enum GamePhase {
+  ready,
+  playing,
+  roundClear,
+
+  /// Cutscene: the ship engages its warp drive.
+  warpIntro,
+
+  /// The warp challenge: swipe between lanes to dodge debris.
+  warp,
+
+  /// Dropping out of warp at the next star system.
+  warpOutro,
+  over,
+}
+
+/// The centrepiece the orbits circle. Each warp moves to the next system.
+enum StarSystem { neutronStar, ringedPlanet }
 
 enum ObjectKind { meteor, star, nova }
 
 /// Things that happened during an [GameWorld.update] step, for sound/haptics.
-enum GameEvent { hop, star, nova, roundClear, roundStart, crash }
+enum GameEvent {
+  hop,
+  star,
+  nova,
+  roundClear,
+  roundStart,
+  warpStart,
+  warpClear,
+  crash,
+}
 
 class OrbitObject {
   OrbitObject({
@@ -91,6 +119,12 @@ class GameWorld {
   static const int novaPoints = 5;
   static int roundBonus(int round) => 10 * round;
 
+  /// A warp challenge follows every [warpEvery]-th round.
+  static const int warpEvery = 3;
+  static const double warpIntroDuration = 4.5;
+  static const double warpOutroDuration = 2.8;
+  static const List<String> systemNames = ['Neutron star PSR-7', 'Kepra-4'];
+
   static double ringRadius(int ring) => baseRadius + ring * ringSpacing;
   static int ringsForRound(int round) =>
       math.min(maxRings, startRings + round - 1);
@@ -120,6 +154,15 @@ class GameWorld {
   int meteorsBlasted = 0;
   double timeSinceOver = 0;
 
+  /// Index of the current star system; see [starSystem].
+  int system = 0;
+
+  /// Set while a warp is under way (and kept for the game-over screen).
+  WarpRun? warp;
+
+  /// Seconds spent in the current warp intro or outro.
+  double phaseTime = 0;
+
   /// Visual-only values.
   double shake = 0;
   double flash = 0;
@@ -135,9 +178,20 @@ class GameWorld {
   double _nextSpawnAngle = 0;
   Set<int> _lastFree = {0};
 
+  StarSystem get starSystem =>
+      StarSystem.values[system % StarSystem.values.length];
+  String get systemName => systemNames[system % systemNames.length];
+
+  bool get inWarp =>
+      phase == GamePhase.warpIntro ||
+      phase == GamePhase.warp ||
+      (phase == GamePhase.over && warp != null);
+
   int get ringCount => ringsForRound(round);
   double get outerRadius => ringRadius(ringCount - 1);
-  double get timeLeft => math.max(0, roundDuration - roundTime);
+  double get timeLeft => phase == GamePhase.warp && warp != null
+      ? warp!.timeLeft
+      : math.max(0, roundDuration - roundTime);
 
   double get playerRadius {
     final base = ringPos.floorToDouble();
@@ -167,7 +221,14 @@ class GameWorld {
         return true;
       case GamePhase.playing:
       case GamePhase.roundClear:
+      case GamePhase.warpOutro:
         _hop(direction);
+        return false;
+      case GamePhase.warpIntro:
+        if (phaseTime > 1.0) _enterWarp(); // let players skip the cutscene
+        return false;
+      case GamePhase.warp:
+        if (warp!.swipe(direction)) events.add(GameEvent.hop);
         return false;
       case GamePhase.over:
         if (timeSinceOver < 0.6) return false;
@@ -207,6 +268,9 @@ class GameWorld {
     novasCollected = 0;
     meteorsBlasted = 0;
     timeSinceOver = 0;
+    system = 0;
+    warp = null;
+    phaseTime = 0;
     shake = 0;
     flash = 0;
     newRingReveal = 1;
@@ -249,13 +313,38 @@ class GameWorld {
       case GamePhase.roundClear:
         clearTime += dt;
         _move(dt);
-        if (clearTime >= roundClearDuration) {
+        if (clearTime >= roundClearDuration && round % warpEvery == 0) {
+          phase = GamePhase.warpIntro;
+          phaseTime = 0;
+          warp = null;
+          events.add(GameEvent.warpStart);
+        } else if (clearTime >= roundClearDuration) {
           round++;
           roundTime = 0;
           phase = GamePhase.playing;
           if (ringsForRound(round) > ringsForRound(round - 1)) {
             newRingReveal = 0;
           }
+          _beginRoundSpawning();
+          events.add(GameEvent.roundStart);
+        }
+        return false;
+      case GamePhase.warpIntro:
+        phaseTime += dt;
+        if (phaseTime >= warpIntroDuration) _enterWarp();
+        return false;
+      case GamePhase.warp:
+        return _updateWarp(dt);
+      case GamePhase.warpOutro:
+        phaseTime += dt;
+        _move(dt);
+        if (phaseTime >= warpOutroDuration) {
+          round++;
+          roundTime = 0;
+          if (ringsForRound(round) > ringsForRound(round - 1)) {
+            newRingReveal = 0;
+          }
+          phase = GamePhase.playing;
           _beginRoundSpawning();
           events.add(GameEvent.roundStart);
         }
@@ -284,6 +373,44 @@ class GameWorld {
     }
 
     if (roundTime >= roundDuration) _clearRound();
+    return false;
+  }
+
+  void _enterWarp() {
+    phase = GamePhase.warp;
+    phaseTime = 0;
+    warp = WarpRun(_rng);
+    objects.clear();
+    waves.clear();
+  }
+
+  bool _updateWarp(double dt) {
+    final w = warp!;
+    final step = w.update(dt);
+    score += step.dodged + step.starsCollected * WarpRun.starPoints;
+    starsCollected += step.starsCollected;
+    if (step.starsCollected > 0) events.add(GameEvent.star);
+    if (step.crashed) {
+      phase = GamePhase.over;
+      timeSinceOver = 0;
+      shake = 1;
+      events.add(GameEvent.crash);
+      return true;
+    }
+    if (w.done) {
+      lastBonus = WarpRun.clearBonus;
+      score += lastBonus;
+      system++;
+      phase = GamePhase.warpOutro;
+      phaseTime = 0;
+      warp = null;
+      flash = 1;
+      // Arrive on the innermost orbit of the new system.
+      targetRing = 0;
+      ringPos = 0;
+      objects.clear();
+      events.add(GameEvent.warpClear);
+    }
     return false;
   }
 
@@ -423,6 +550,7 @@ class GameWorld {
   /// A perfect-play helper for tests and the demo: the direction (-1, 0, +1)
   /// to move to reach the nearest free orbit of the next meteor wave.
   int autopilot() {
+    if (phase == GamePhase.warp) return warp!.autopilot();
     double? waveAngle;
     for (final o in objects) {
       if (o.kind == ObjectKind.meteor &&
@@ -491,7 +619,7 @@ class GameWorld {
     shake = math.max(0, shake - dt * 2.5);
     flash = math.max(0, flash - dt * 2.2);
     newRingReveal = math.min(1, newRingReveal + dt * 1.2);
-    final target = phase == GamePhase.roundClear
+    final target = phase == GamePhase.roundClear || phase == GamePhase.warpOutro
         ? ringRadius(ringsForRound(round + 1) - 1)
         : outerRadius;
     viewRadius += (target - viewRadius) * math.min(1, dt * 2.5);

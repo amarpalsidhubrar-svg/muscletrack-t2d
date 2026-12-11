@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:orbit_hop/game/warp.dart';
 import 'package:orbit_hop/game/world.dart';
 
 /// Steps the world with the built-in perfect-play autopilot.
@@ -115,10 +116,14 @@ void main() {
     }
   });
 
-  test('autopilot survives four full rounds as orbits are added', () {
+  test('autopilot survives four rounds and the warp in between', () {
     for (final seed in [3, 42, 99]) {
       final w = GameWorld(random: math.Random(seed))..tap();
-      final crashed = runAutopilot(w, 4 * 33.0, stopWhen: () => w.round >= 5);
+      final crashed = runAutopilot(
+        w,
+        4 * 33.0 + 40,
+        stopWhen: () => w.round >= 5,
+      );
       expect(
         crashed,
         isFalse,
@@ -127,6 +132,8 @@ void main() {
       expect(w.round, 5);
       expect(w.ringCount, GameWorld.maxRings);
       expect(w.score, greaterThan(100));
+      expect(w.system, 1); // arrived at the second star system
+      expect(w.starSystem, StarSystem.ringedPlanet);
     }
   });
 
@@ -198,5 +205,178 @@ void main() {
     expect(w.score, 0);
     expect(w.round, 1);
     expect(w.phase, GamePhase.playing);
+  });
+
+  group('warp challenge', () {
+    GameWorld atEndOfRound3(int seed) {
+      final w = GameWorld(random: math.Random(seed))..tap();
+      w.round = 3;
+      w.roundTime = GameWorld.roundDuration - 0.01;
+      w.objects.clear();
+      w.update(1 / 60); // clears round 3
+      expect(w.phase, GamePhase.roundClear);
+      for (var i = 0; i < (GameWorld.roundClearDuration * 60).ceil() + 1; i++) {
+        w.update(1 / 60);
+      }
+      return w;
+    }
+
+    test('follows round 3 with a cutscene, then the warp', () {
+      final w = atEndOfRound3(5);
+      expect(w.phase, GamePhase.warpIntro);
+      expect(w.inWarp, isTrue);
+      for (var i = 0; i < (GameWorld.warpIntroDuration * 60).ceil() + 1; i++) {
+        w.update(1 / 60);
+      }
+      expect(w.phase, GamePhase.warp);
+      expect(w.warp!.lane, 1); // starts in the centre lane
+      expect(w.warp!.showGuide, isTrue);
+    });
+
+    test('the cutscene can be skipped with a tap after a second', () {
+      final w = atEndOfRound3(5);
+      w.tap();
+      expect(w.phase, GamePhase.warpIntro); // too early
+      for (var i = 0; i < 70; i++) {
+        w.update(1 / 60);
+      }
+      w.tap();
+      expect(w.phase, GamePhase.warp);
+    });
+
+    test('rounds that are not multiples of three go straight on', () {
+      final w = GameWorld(random: math.Random(1))..tap();
+      w.round = 2;
+      w.roundTime = GameWorld.roundDuration - 0.01;
+      w.objects.clear();
+      w.update(1 / 60);
+      for (var i = 0; i < (GameWorld.roundClearDuration * 60).ceil() + 1; i++) {
+        w.update(1 / 60);
+      }
+      expect(w.phase, GamePhase.playing);
+      expect(w.round, 3);
+    });
+
+    test('swipes move between three lanes and clamp at the edges', () {
+      final r = WarpRun(math.Random(0));
+      expect(r.swipe(-1), isTrue);
+      expect(r.lane, 0);
+      expect(r.swipe(-1), isFalse);
+      r.swipe(1);
+      r.swipe(1);
+      expect(r.lane, 2);
+      expect(r.hasSwiped, isTrue);
+    });
+
+    test('no debris arrives during the swipe guide', () {
+      final r = WarpRun(math.Random(4));
+      var firstArrival = double.infinity;
+      for (var i = 0; i < 60 * 6; i++) {
+        r.update(1 / 60);
+        if (r.objects.any((o) => o.isObstacle && o.z <= 0.01)) {
+          firstArrival = math.min(firstArrival, r.time);
+        }
+      }
+      expect(firstArrival, greaterThan(WarpRun.guideTime + 0.5));
+    });
+
+    test('every row leaves a lane free within one swipe of the last', () {
+      for (var seed = 0; seed < 40; seed++) {
+        final r = WarpRun(math.Random(seed));
+        final seen = <WarpObject>{};
+        final rows = <Set<int>>[]; // blocked lanes per row, in spawn order
+        for (var i = 0; i < 60 * WarpRun.duration; i++) {
+          r.update(1 / 60);
+          final fresh = r.objects
+              .where((o) => o.isObstacle && !seen.contains(o))
+              .toList();
+          if (fresh.isEmpty) continue;
+          seen.addAll(fresh);
+          rows.add({for (final o in fresh) o.lane});
+        }
+        expect(rows.length, greaterThan(15));
+        Set<int>? prevFree;
+        for (final blocked in rows) {
+          final free = {
+            for (var l = 0; l < WarpRun.lanes; l++)
+              if (!blocked.contains(l)) l,
+          };
+          expect(free, isNotEmpty, reason: 'seed $seed: wall across all lanes');
+          if (prevFree != null) {
+            for (final p in prevFree) {
+              expect(
+                free.any((f) => (f - p).abs() <= 1),
+                isTrue,
+                reason: 'seed $seed: free lane out of reach',
+              );
+            }
+          }
+          prevFree = free;
+        }
+      }
+    });
+
+    test('autopilot flies the whole warp without a crash', () {
+      for (var seed = 0; seed < 25; seed++) {
+        final r = WarpRun(math.Random(seed));
+        var crashed = false;
+        while (!r.done && !crashed) {
+          final d = r.autopilot();
+          if (d != 0) r.swipe(d);
+          crashed = r.update(1 / 60).crashed;
+        }
+        expect(crashed, isFalse, reason: 'seed $seed at ${r.time}');
+        expect(r.dodged, greaterThan(20));
+      }
+    });
+
+    test('sitting still in one lane eventually hits debris', () {
+      final w = atEndOfRound3(8);
+      for (var i = 0; i < (GameWorld.warpIntroDuration * 60).ceil() + 1; i++) {
+        w.update(1 / 60);
+      }
+      var crashed = false;
+      for (var i = 0; i < 60 * WarpRun.duration && !crashed; i++) {
+        crashed = w.update(1 / 60);
+      }
+      expect(crashed, isTrue);
+      expect(w.phase, GamePhase.over);
+      expect(w.inWarp, isTrue); // game-over screen shows the tunnel
+    });
+
+    test('a swipe reminder appears when debris heads for an unmoved ship', () {
+      final r = WarpRun(math.Random(0));
+      r.time = WarpRun.guideTime + 1;
+      r.objects.add(
+        WarpObject(kind: WarpKind.asteroid, lane: 1, seed: 0, z: 0.4),
+      );
+      expect(r.showReminder, isTrue);
+      r.swipe(1);
+      expect(r.showReminder, isFalse); // no longer in that lane
+    });
+
+    test('finishing the warp gives a bonus and a new star system', () {
+      final w = atEndOfRound3(11);
+      for (var i = 0; i < (GameWorld.warpIntroDuration * 60).ceil() + 1; i++) {
+        w.update(1 / 60);
+      }
+      final before = w.score;
+      final crashed = runAutopilot(
+        w,
+        WarpRun.duration + 1,
+        stopWhen: () => w.phase == GamePhase.warpOutro,
+      );
+      expect(crashed, isFalse);
+      expect(w.phase, GamePhase.warpOutro);
+      expect(w.events, contains(GameEvent.warpClear));
+      expect(w.score - before, greaterThanOrEqualTo(WarpRun.clearBonus));
+      expect(w.starSystem, StarSystem.ringedPlanet);
+      for (var i = 0; i < (GameWorld.warpOutroDuration * 60).ceil() + 1; i++) {
+        w.update(1 / 60);
+      }
+      expect(w.phase, GamePhase.playing);
+      expect(w.round, 4);
+      expect(w.ringCount, 5);
+    });
   });
 }

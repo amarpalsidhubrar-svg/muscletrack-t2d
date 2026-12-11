@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'warp.dart';
 import 'world.dart';
 
 /// Decoded image assets. Any may be null while loading; the painter falls
@@ -11,6 +12,15 @@ class GameArt {
   ui.Image? background;
   ui.Image? neutronStar;
   ui.Image? ship;
+
+  /// Rear view of the ship, nose up, for the warp tunnel.
+  ui.Image? shipRear;
+
+  /// Still of the warp tunnel, shown until the video is playing.
+  ui.Image? warpTunnel;
+
+  /// True while the warp video is playing behind the canvas.
+  bool warpVideoPlaying = false;
 
   /// Where the neutron star sits in the background image, in pixels.
   static const backgroundStarCentre = Offset(832, 460);
@@ -57,6 +67,18 @@ class GamePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    if (world.phase == GamePhase.warpIntro) {
+      _paintWarpIntro(canvas, size);
+      return;
+    }
+    if (world.inWarp) {
+      _paintWarp(canvas, size);
+      return;
+    }
+    _paintOrbitScene(canvas, size);
+  }
+
+  void _paintOrbitScene(Canvas canvas, Size size) {
     final centre = Offset(size.width / 2, size.height * 0.54);
     final scale =
         math.min(size.width, size.height) * 0.44 / (world.viewRadius + 0.2);
@@ -71,7 +93,11 @@ class GamePainter extends CustomPainter {
     }
     canvas.translate(centre.dx, centre.dy);
 
-    _paintNeutronStar(canvas, scale);
+    if (world.starSystem == StarSystem.ringedPlanet) {
+      _paintPlanet(canvas, scale);
+    } else {
+      _paintNeutronStar(canvas, scale);
+    }
     _paintRings(canvas, scale);
     _paintWaves(canvas, scale);
     _paintObjects(canvas, scale);
@@ -124,7 +150,11 @@ class GamePainter extends CustomPainter {
         bg,
         Rect.fromLTWH(0, 0, w, h),
         dst,
-        Paint()..filterQuality = FilterQuality.high,
+        Paint()
+          ..filterQuality = FilterQuality.high
+          ..colorFilter = world.starSystem == StarSystem.ringedPlanet
+              ? _planetTint
+              : null,
       );
     }
 
@@ -615,6 +645,565 @@ class GamePainter extends CustomPainter {
           ..color = Color(w.color).withValues(alpha: 0.85 * fade),
       );
     }
+  }
+
+  // ================================================================ planet
+
+  /// Recolours the blue nebula to warm amber and rose for the planet's system.
+  static final ColorFilter _planetTint = ColorFilter.matrix(<double>[
+    0.20, 0.25, 0.85, 0, 0, //
+    0.10, 0.70, 0.35, 0, 0, //
+    0.55, 0.20, 0.15, 0, 0, //
+    0, 0, 0, 1, 0,
+  ]);
+
+  void _paintPlanet(Canvas canvas, double scale) {
+    final r = 0.5 * scale;
+    const tilt = -0.32;
+
+    // Atmosphere glow.
+    canvas.drawCircle(
+      Offset.zero,
+      r * 1.6,
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFF5FE0D0).withValues(alpha: 0.32),
+            const Color(0x00000000),
+          ],
+          stops: const [0.6, 1.0],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: r * 1.6)),
+    );
+
+    _paintPlanetRing(canvas, r, tilt, back: true);
+
+    // Body: soft bands from one long gradient, drifting slowly.
+    canvas.save();
+    canvas.clipPath(
+      Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: r)),
+    );
+    canvas.rotate(tilt);
+    final drift = math.sin(time * 0.2) * 0.02;
+    canvas.drawRect(
+      Rect.fromCircle(center: Offset.zero, radius: r * 1.3),
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment(0, -1 + drift),
+          end: Alignment(0, 1 + drift),
+          colors: const [
+            Color(0xFF2A8C8A),
+            Color(0xFF7FC7B4),
+            Color(0xFFE9C08A),
+            Color(0xFFC98650),
+            Color(0xFF2C7F86),
+            Color(0xFF1C5866),
+            Color(0xFFE2B276),
+            Color(0xFFF4DDB0),
+            Color(0xFFB8743F),
+            Color(0xFF2B7A84),
+            Color(0xFF6DB8AA),
+            Color(0xFFDDA766),
+            Color(0xFF225E6C),
+          ],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: r * 1.3)),
+    );
+    // A drifting storm with a soft halo.
+    final storm = Offset(math.sin(time * 0.15) * r * 0.45, r * 0.3);
+    canvas.drawOval(
+      Rect.fromCenter(center: storm, width: r * 0.42, height: r * 0.2),
+      Paint()
+        ..color = const Color(0xFFB8743F).withValues(alpha: 0.6)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.03),
+    );
+    canvas.drawOval(
+      Rect.fromCenter(center: storm, width: r * 0.26, height: r * 0.11),
+      Paint()..color = const Color(0xFFF7E3BE).withValues(alpha: 0.85),
+    );
+    canvas.restore();
+
+    // Day/night: lit from the upper left, deep shadow lower right.
+    canvas.drawCircle(
+      Offset.zero,
+      r,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.5, -0.55),
+          radius: 1.2,
+          colors: [
+            Colors.white.withValues(alpha: 0.3),
+            Colors.transparent,
+            Colors.black.withValues(alpha: 0.55),
+            Colors.black.withValues(alpha: 0.9),
+          ],
+          stops: const [0.0, 0.38, 0.75, 1.0],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: r)),
+    );
+    // Thin bright rim on the lit edge.
+    canvas.drawArc(
+      Rect.fromCircle(center: Offset.zero, radius: r),
+      math.pi * 0.95,
+      math.pi * 0.7,
+      false,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = r * 0.03
+        ..color = const Color(0xFFBFF7EE).withValues(alpha: 0.6),
+    );
+
+    _paintPlanetRing(canvas, r, tilt, back: false);
+  }
+
+  /// Fine ringlets; the back half is drawn before the planet, the front after.
+  void _paintPlanetRing(
+    Canvas canvas,
+    double r,
+    double tilt, {
+    required bool back,
+  }) {
+    canvas.save();
+    canvas.rotate(tilt);
+    const n = 22;
+    final paint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = r * 0.045;
+    for (var i = 0; i < n; i++) {
+      final f = i / (n - 1);
+      final radius = r * (1.35 + f * 0.8);
+      // Gaps and density variation like a real ring system.
+      final density =
+          (0.55 + 0.45 * math.sin(f * 19 + 1.3)) *
+          (f > 0.58 && f < 0.66 ? 0.12 : 1); // a Cassini-style gap
+      final c = Color.lerp(
+        const Color(0xFFF1D9A8),
+        const Color(0xFFB98E5A),
+        (i % 3) / 2,
+      )!;
+      paint.color = c.withValues(alpha: (back ? 0.45 : 0.75) * density);
+      canvas.drawArc(
+        Rect.fromCenter(
+          center: Offset.zero,
+          width: radius * 2,
+          height: radius * 0.52,
+        ),
+        back ? math.pi : 0,
+        math.pi,
+        false,
+        paint,
+      );
+    }
+    canvas.restore();
+  }
+
+  // ================================================================ warp
+
+  /// Vanishing point of the tunnel, as a fraction of the screen.
+  static const warpVanish = Offset(0.5, 0.30);
+  static const warpShipY = 0.80;
+  static const _perspective = 9.0;
+
+  void _paintWarpIntro(Canvas canvas, Size size) {
+    // The video plays letterboxed behind; add a soft frame and fade-in.
+    final t = world.phaseTime;
+    if (t < 0.6) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = Colors.white.withValues(alpha: (1 - t / 0.6) * 0.9),
+      );
+    }
+    if (!art.warpVideoPlaying) {
+      final img = art.warpTunnel;
+      if (img != null) {
+        final h = size.width * 9 / 16;
+        final dst = Rect.fromCenter(
+          center: Offset(size.width / 2, size.height * 0.45),
+          width: size.width,
+          height: h,
+        );
+        canvas.drawImageRect(
+          img,
+          _coverSrc(img, dst.size),
+          dst,
+          Paint()..filterQuality = FilterQuality.high,
+        );
+      }
+    }
+  }
+
+  void _paintWarp(Canvas canvas, Size size) {
+    final w = world.warp;
+    final vp = Offset(size.width * warpVanish.dx, size.height * warpVanish.dy);
+    final shipY = size.height * warpShipY;
+    final laneW = size.width * 0.27;
+    final progress = w?.progress ?? 0;
+    final speed = 1 + progress * 0.8;
+
+    if (!art.warpVideoPlaying) _paintWarpPoster(canvas, size, vp);
+
+    // Darken top and bottom for the HUD and ship, keep the vortex bright.
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xAA03040C),
+            Color(0x2203040C),
+            Color(0x1103040C),
+            Color(0x9903040C),
+          ],
+          stops: [0.0, 0.25, 0.6, 1.0],
+        ).createShader(Offset.zero & size),
+    );
+
+    canvas.save();
+    if (world.shake > 0) {
+      final s = world.shake * world.shake * 16;
+      canvas.translate(math.sin(time * 90) * s, math.cos(time * 77) * s);
+    }
+
+    _paintWarpStreaks(canvas, size, vp, speed);
+    _paintLanes(canvas, size, vp, shipY, laneW, speed);
+
+    if (w != null) {
+      final objs = [...w.objects]..sort((a, b) => b.z.compareTo(a.z));
+      for (final o in objs) {
+        _paintWarpObject(canvas, o, vp, shipY, laneW);
+      }
+      if (world.phase != GamePhase.over) {
+        _paintRearShip(canvas, w, vp, shipY, laneW);
+      }
+      final sp = Paint()..blendMode = BlendMode.plus;
+      for (final s in w.sparks) {
+        final a = s.life.clamp(0.0, 1.0);
+        sp.color = Color(s.color).withValues(alpha: a);
+        canvas.drawCircle(
+          Offset(vp.dx + s.x * laneW, shipY + s.y * laneW),
+          laneW * s.size * (0.4 + a),
+          sp,
+        );
+      }
+    }
+    canvas.restore();
+
+    if (world.flash > 0) {
+      canvas.drawRect(
+        Offset.zero & size,
+        Paint()..color = Colors.white.withValues(alpha: world.flash * 0.35),
+      );
+    }
+  }
+
+  /// Fallback tunnel from the still photo, zooming in a loop so it moves.
+  void _paintWarpPoster(Canvas canvas, Size size, Offset vp) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFF05061A),
+    );
+    final img = art.warpTunnel;
+    if (img == null) return;
+    // The vortex sits at about (313, 346) in the cropped still.
+    const focus = Offset(313, 346);
+    for (var layer = 0; layer < 2; layer++) {
+      final t = (time * 0.35 + layer * 0.5) % 1;
+      final s = size.height / img.height * (1.15 + t * 0.9);
+      final alpha = math.sin(t * math.pi);
+      canvas.drawImageRect(
+        img,
+        Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+        Rect.fromLTWH(
+          vp.dx - focus.dx * s,
+          vp.dy - focus.dy * s,
+          img.width * s,
+          img.height * s,
+        ),
+        Paint()
+          ..filterQuality = FilterQuality.medium
+          ..color = Colors.white.withValues(alpha: alpha),
+      );
+    }
+  }
+
+  void _paintWarpStreaks(Canvas canvas, Size size, Offset vp, double speed) {
+    final maxR = math.sqrt(size.width * size.width + size.height * size.height);
+    final paint = Paint()
+      ..blendMode = BlendMode.plus
+      ..strokeCap = StrokeCap.round;
+    const colors = [
+      Color(0xFF9FD8FF),
+      Color(0xFFB38CFF),
+      Colors.white,
+      Color(0xFF6CA8FF),
+    ];
+    for (var i = 0; i < 110; i++) {
+      final a = (i * 2.399963) % (math.pi * 2);
+      final phase = (i * 0.618034) % 1;
+      final t = (phase + time * 0.55 * speed * (0.7 + (i % 5) * 0.12)) % 1;
+      final d = maxR * math.pow(t, 2.4);
+      final len = maxR * 0.04 * speed + d * 0.22;
+      final dir = Offset(math.cos(a), math.sin(a));
+      paint
+        ..color = colors[i % colors.length].withValues(
+          alpha: (t * 0.9).clamp(0, 0.75),
+        )
+        ..strokeWidth = 0.6 + t * 2.4;
+      canvas.drawLine(vp + dir * d, vp + dir * (d + len), paint);
+    }
+  }
+
+  void _paintLanes(
+    Canvas canvas,
+    Size size,
+    Offset vp,
+    double shipY,
+    double laneW,
+    double speed,
+  ) {
+    final paint = Paint()
+      ..strokeWidth = 2
+      ..blendMode = BlendMode.plus;
+    for (final edge in [-1.5, -0.5, 0.5, 1.5]) {
+      // Dashes rush towards the viewer.
+      for (var k = 0; k < 9; k++) {
+        final z0 = 1 - ((k / 9 + time * 0.9 * speed) % 1);
+        final z1 = math.max(0.0, z0 - 0.045);
+        final p0 = _project(z0), p1 = _project(z1);
+        final a = Offset(
+          vp.dx + edge * laneW * p0,
+          vp.dy + (shipY - vp.dy) * p0,
+        );
+        final b = Offset(
+          vp.dx + edge * laneW * p1,
+          vp.dy + (shipY - vp.dy) * p1,
+        );
+        paint.color = const Color(
+          0xFF8FD8FF,
+        ).withValues(alpha: 0.12 + 0.4 * (1 - z0));
+        canvas.drawLine(a, b, paint);
+      }
+    }
+  }
+
+  static double _project(double z) =>
+      1 / (1 + math.max(z, -0.2) * _perspective);
+
+  void _paintWarpObject(
+    Canvas canvas,
+    WarpObject o,
+    Offset vp,
+    double shipY,
+    double laneW,
+  ) {
+    final p = _project(o.z);
+    final pos = Offset(
+      vp.dx + (o.lane - 1) * laneW * p,
+      vp.dy + (shipY - vp.dy) * p,
+    );
+    final fadeIn = ((1 - o.z) / 0.12).clamp(0.0, 1.0);
+    final size = laneW * 0.36 * p;
+    final spin = time * (1.2 + o.seed * 2) + o.seed * 9;
+
+    canvas.save();
+    canvas.translate(pos.dx, pos.dy);
+    switch (o.kind) {
+      case WarpKind.asteroid:
+        canvas.drawCircle(
+          Offset.zero,
+          size * 1.6,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..shader =
+                RadialGradient(
+                  colors: [
+                    _ember.withValues(alpha: 0.45 * fadeIn),
+                    const Color(0x00000000),
+                  ],
+                ).createShader(
+                  Rect.fromCircle(center: Offset.zero, radius: size * 1.6),
+                ),
+        );
+        // The rock tumbles, but its light (from the vortex ahead) stays put.
+        final rot = Matrix4.rotationZ(spin).storage;
+        final path = _rockPath(size, o.seed).transform(rot);
+        canvas.drawPath(
+          path,
+          Paint()
+            ..shader = RadialGradient(
+              center: const Alignment(-0.15, -0.55),
+              radius: 1.1,
+              colors: [
+                const Color(0xFFF3D2B4).withValues(alpha: fadeIn),
+                const Color(0xFF9A6A52).withValues(alpha: fadeIn),
+                const Color(0xFF3A2219).withValues(alpha: fadeIn),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ).createShader(Rect.fromCircle(center: Offset.zero, radius: size)),
+        );
+        final crater = Paint()
+          ..color = const Color(0xFF24140F).withValues(alpha: 0.35 * fadeIn);
+        for (var k = 0; k < 3; k++) {
+          final ca = spin + o.seed * 20 + k * 2.1;
+          final cd = size * (0.25 + 0.3 * ((o.seed * (k + 1) * 3.7) % 1));
+          canvas.drawCircle(
+            Offset(math.cos(ca), math.sin(ca)) * cd,
+            size * (0.1 + 0.12 * ((o.seed * (k + 3) * 7.3) % 1)),
+            crater,
+          );
+        }
+        canvas.drawPath(
+          path,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = size * 0.07
+            ..color = const Color(0xFFFF8A3C).withValues(alpha: 0.55 * fadeIn),
+        );
+      case WarpKind.debris:
+        canvas.drawCircle(
+          Offset.zero,
+          size * 1.5,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..shader =
+                RadialGradient(
+                  colors: [
+                    const Color(0xFF9FD8FF).withValues(alpha: 0.35 * fadeIn),
+                    const Color(0x00000000),
+                  ],
+                ).createShader(
+                  Rect.fromCircle(center: Offset.zero, radius: size * 1.5),
+                ),
+        );
+        canvas.rotate(spin * 0.8);
+        final plate = Path()
+          ..moveTo(-size * 1.1, -size * 0.35)
+          ..lineTo(size * 0.6, -size * 0.6)
+          ..lineTo(size * 1.15, size * 0.05)
+          ..lineTo(size * 0.2, size * 0.55)
+          ..lineTo(-size * 0.9, size * 0.4)
+          ..close();
+        canvas.drawPath(
+          plate,
+          Paint()
+            ..shader = LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                const Color(0xFFE9ECF2).withValues(alpha: fadeIn),
+                const Color(0xFF7D8494).withValues(alpha: fadeIn),
+                const Color(0xFF2B2F3A).withValues(alpha: fadeIn),
+              ],
+            ).createShader(Rect.fromCircle(center: Offset.zero, radius: size)),
+        );
+        canvas.drawLine(
+          Offset(-size * 0.7, -size * 0.1),
+          Offset(size * 0.7, -size * 0.32),
+          Paint()
+            ..strokeWidth = size * 0.14
+            ..color = const Color(0xFFE8892E).withValues(alpha: fadeIn),
+        );
+        canvas.drawPath(
+          plate,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = size * 0.05
+            ..color = Colors.black.withValues(alpha: 0.6 * fadeIn),
+        );
+      case WarpKind.star:
+        final r = size * 0.85 * (1 + 0.12 * math.sin(time * 6 + o.seed * 6));
+        canvas.drawCircle(
+          Offset.zero,
+          r * 2.4,
+          Paint()
+            ..blendMode = BlendMode.plus
+            ..shader =
+                RadialGradient(
+                  colors: [
+                    _gold.withValues(alpha: 0.55 * fadeIn),
+                    const Color(0x00000000),
+                  ],
+                ).createShader(
+                  Rect.fromCircle(center: Offset.zero, radius: r * 2.4),
+                ),
+        );
+        canvas.rotate(time * 1.5);
+        canvas.drawPath(
+          _starPath(r, 5, 0.45),
+          Paint()
+            ..shader = RadialGradient(
+              colors: [
+                Colors.white.withValues(alpha: fadeIn),
+                _gold.withValues(alpha: fadeIn),
+                const Color(0xFFE69A1C).withValues(alpha: fadeIn),
+              ],
+              stops: const [0.0, 0.45, 1.0],
+            ).createShader(Rect.fromCircle(center: Offset.zero, radius: r)),
+        );
+    }
+    canvas.restore();
+  }
+
+  void _paintRearShip(
+    Canvas canvas,
+    WarpRun w,
+    Offset vp,
+    double shipY,
+    double laneW,
+  ) {
+    final x = vp.dx + (w.shipX - 1) * laneW;
+    final img = art.shipRear;
+    final width = laneW * 0.62;
+    final height = img == null ? width * 1.8 : width * img.height / img.width;
+    final bob = math.sin(time * 3.1) * laneW * 0.015;
+    final centre = Offset(x, shipY + bob);
+
+    // Engine glow below the nozzles.
+    final flicker = 0.85 + 0.15 * math.sin(time * 40);
+    final glowAt = centre + Offset(0, height * 0.38);
+    canvas.drawCircle(
+      glowAt,
+      width * 0.6 * flicker,
+      Paint()
+        ..blendMode = BlendMode.plus
+        ..shader = RadialGradient(
+          colors: [
+            const Color(0xFFBFF0FF).withValues(alpha: 0.85),
+            const Color(0xFF3AA8FF).withValues(alpha: 0.3),
+            const Color(0x00000000),
+          ],
+          stops: const [0.0, 0.35, 1.0],
+        ).createShader(Rect.fromCircle(center: glowAt, radius: width * 0.6)),
+    );
+
+    canvas.save();
+    canvas.translate(centre.dx, centre.dy);
+    canvas.rotate(w.bank * 0.32);
+    if (img != null) {
+      canvas.drawImageRect(
+        img,
+        Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
+        Rect.fromCenter(center: Offset.zero, width: width, height: height),
+        Paint()..filterQuality = FilterQuality.high,
+      );
+    } else {
+      canvas.drawPath(
+        Path()
+          ..moveTo(0, -height / 2)
+          ..lineTo(width / 2, height / 2)
+          ..lineTo(0, height * 0.3)
+          ..lineTo(-width / 2, height / 2)
+          ..close(),
+        Paint()..color = const Color(0xFFE6E8EE),
+      );
+    }
+    canvas.restore();
+  }
+
+  static Rect _coverSrc(ui.Image img, Size dst) {
+    final iw = img.width.toDouble(), ih = img.height.toDouble();
+    final s = math.max(dst.width / iw, dst.height / ih);
+    final w = dst.width / s, h = dst.height / s;
+    return Rect.fromLTWH((iw - w) / 2, (ih - h) / 2, w, h);
   }
 
   // ---------------------------------------------------------------- shapes
