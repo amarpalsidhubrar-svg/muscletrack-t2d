@@ -1,4 +1,4 @@
-name: MuscleTrack v0.3.13 preview APK
+name: Muscle UI v0.3.14 preview APK
 
 on:
   workflow_dispatch:
@@ -91,6 +91,9 @@ jobs:
       - name: Apply v0.3.13 avatar
         run: python tool/apply_avatar_v0313.py
 
+      - name: Apply v0.3.14 app name (Muscle UI)
+        run: python tool/apply_app_name_v0314.py
+
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh
@@ -100,6 +103,9 @@ jobs:
         run: |
           chmod +x tool/configure_preview_android.sh
           ./tool/configure_preview_android.sh
+
+      - name: Set the Muscle UI app label
+        run: python tool/configure_app_name_android.py
 
       - name: Configure reminder notifications
         run: python tool/configure_reminder_android.py
@@ -139,6 +145,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v0313-preview-apk
+          name: muscleui-v0314-preview-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 30

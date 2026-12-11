@@ -1,14 +1,14 @@
-# MuscleTrack v0.3.13 Play build: same patch chain as the preview APK
+# Muscle UI (formerly MuscleTrack) v0.3.14 Play build: same patch chain as the preview APK
 name: Google Play signed AAB
 
 on:
   workflow_dispatch:
     inputs:
       release:
-        description: Version to build (0.3.12 stops before the v0.3.13 steps)
+        description: Version to build (0.3.13 stops before the v0.3.14 steps and keeps the name MuscleTrack)
         type: choice
-        options: ['0.3.13', '0.3.12']
-        default: '0.3.13'
+        options: ['0.3.14', '0.3.13']
+        default: '0.3.14'
   push:
     branches: [ feature/v0.2-muscle-health ]
     paths:
@@ -83,32 +83,30 @@ jobs:
         run: python tool/apply_version_display_v0312.py
 
       - name: Apply v0.3.13 version
-        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_version_v0313.py
 
       - name: Apply v0.3.13 body composition
-        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_body_composition_v0313.py
 
       - name: Apply v0.3.13 medication log
-        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_medications_v0313.py
 
       - name: Apply v0.3.13 appearance
-        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_appearance_v0313.py
 
       - name: Apply v0.3.13 morning reminder
-        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_morning_reminder_v0313.py
 
       - name: Apply v0.3.13 avatar
-        if: ${{ inputs.release != '0.3.12' }}
         run: python tool/apply_avatar_v0313.py
+
+      - name: Apply v0.3.14 app name (Muscle UI)
+        if: ${{ inputs.release != '0.3.13' }}
+        run: python tool/apply_app_name_v0314.py
 
       - name: Set Play version
         run: |
-          if [ "${{ inputs.release }}" = "0.3.12" ]; then v='0.3.12+42'; else v='0.3.13+43'; fi
+          if [ "${{ inputs.release }}" = "0.3.13" ]; then v='0.3.13+43'; else v='0.3.14+44'; fi
           sed -i "s/^version:.*/version: $v/" pubspec.yaml
           grep -x "version: $v" pubspec.yaml
 
@@ -116,6 +114,10 @@ jobs:
         run: |
           chmod +x tool/bootstrap_android.sh
           ./tool/bootstrap_android.sh
+
+      - name: Set the Muscle UI app label
+        if: ${{ inputs.release != '0.3.13' }}
+        run: python tool/configure_app_name_android.py
 
       - name: Configure reminder notifications
         run: python tool/configure_reminder_android.py
@@ -183,6 +185,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscletrack-v${{ inputs.release == '0.3.12' && '0312' || '0313' }}-play-aab
+          name: ${{ inputs.release == '0.3.13' && 'muscletrack-v0313' || 'muscleui-v0314' }}-play-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30

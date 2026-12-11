@@ -1,16 +1,18 @@
-# MuscleTrack — Google Play listing draft
+# Muscle UI — Google Play listing draft
 
 ## Developer / publisher
 Cardiologics
 
 ## App name
-MuscleTrack
+Muscle UI
+
+(Called MuscleTrack up to v0.3.13. The package name au.com.muscletrack.t2d stays, so this is the same Play app.)
 
 ## Short description
 Log workouts, sets, reps and strength progress in one simple training app.
 
 ## Full description
-MuscleTrack is a straightforward workout log designed to help users record training sessions and review their progress over time.
+Muscle UI is a straightforward workout log designed to help users record training sessions and review their progress over time.
 
 Record exercises, sets, repetitions, load, workout duration and notes. Use the training calendar to see completed sessions, revisit workout history, edit previous logs and follow strength trends.
 
@@ -37,9 +39,9 @@ Key features:
 - Local-only storage on the Android device
 - User-controlled deletion of locally stored records
 
-MuscleTrack is a general fitness and workout-tracking app. Health measurements and medications are recorded and charted as you enter them; MuscleTrack does not interpret them. It does not provide medical diagnosis, treatment or dosing advice, diet planning or disease-management functions.
+Muscle UI is a general fitness and workout-tracking app. Health measurements and medications are recorded and charted as you enter them; Muscle UI does not interpret them. It does not provide medical diagnosis, treatment or dosing advice, diet planning or disease-management functions.
 
-MuscleTrack does not use advertising, analytics or a developer-operated cloud database. Your records remain on the device.
+Muscle UI does not use advertising, analytics or a developer-operated cloud database. Your records remain on the device.
 
 ## Suggested category
 Health & Fitness
@@ -48,15 +50,8 @@ Health & Fitness
 Adults (18+)
 
 ## Release notes
-What's new in MuscleTrack 0.3.13:
-- Your avatar: pick one of 50 3D portraits and change its skin, hair and eye colour
-- Personal profile: name, age and gender
-- Health biometrics and body composition, with trends from 1 week to 10 years
-- Medication log, marked on your biometric charts
-- Body progress in 3D and strength charts for each muscle group
-- Exercise list and RPE for every set
-- Themes, fonts and text size
-- Daily reminder at 8 am
+What's new in Muscle UI 0.3.14:
+- MuscleTrack is now called Muscle UI. Your workouts, health records, settings and avatar are all kept.
 
 ## Policy positioning
 General fitness and workout logging, with user-entered health measurements, a personal medication log and trends. No diagnosis, target ranges, treatment or dosing advice, or disease management.

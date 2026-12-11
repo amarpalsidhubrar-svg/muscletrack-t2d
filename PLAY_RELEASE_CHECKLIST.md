@@ -1,7 +1,27 @@
-# MuscleTrack v0.3.13 — Google Play release checklist
+# Muscle UI v0.3.14 — Google Play release checklist
 
-## Technical release readiness
-- [x] Display name: MuscleTrack
+## v0.3.14: the app is now called Muscle UI
+- [x] Version: `0.3.14+44` (after `0.3.13+43`)
+- [x] "Muscle UI" everywhere the app shows its name (Home, welcome page, About,
+      update message, reminder text, notes on charts and forms); About says it
+      was called MuscleTrack before version 0.3.14
+- [x] Launcher label and Android settings name: "Muscle UI"
+- [x] Application ID `au.com.muscletrack.t2d`, database and saved settings
+      unchanged, so it updates the existing app and keeps all data
+- [x] Updated privacy-policy text (new name, with the old name noted)
+
+### Play Console for v0.3.14
+1. Run the **Google Play signed AAB** workflow with release `0.3.14` and upload
+   the `.aab` from the `muscleui-v0314-play-aab` artifact.
+2. Store listing > App name: `Muscle UI`. Update the descriptions from
+   PLAY_STORE_LISTING.md (they now say Muscle UI).
+3. Paste the v0.3.14 release notes below.
+4. Publish the updated docs/privacy-policy.html (same web address).
+5. Health apps declaration and Data safety: no change (no new data).
+6. Screenshots: replace any that show the old name on Home or the welcome page.
+
+## Technical release readiness (v0.3.13 and earlier)
+- [x] Display name: Muscle UI from v0.3.14 (MuscleTrack up to v0.3.13)
 - [x] Existing package/application ID retained: `au.com.muscletrack.t2d`
 - [x] Version: `0.3.13+43`. v0.3.12 was not released on Play: its features ship in
       v0.3.13, and users update straight from v0.3.11 (the database upgrade runs
@@ -44,11 +64,11 @@
 - [x] No advertising or analytics in this version
 - [x] Updated privacy-policy text
 
-## Build
-Run the **Google Play signed AAB** workflow and download the
+## Build (v0.3.13)
+Run the **Google Play signed AAB** workflow with release `0.3.13` and download the
 `muscletrack-v0313-play-aab` artifact. The `.aab` inside is the file to upload.
 
-## Play Console
+## Play Console (v0.3.13)
 1. Upload the signed v0.3.13 AAB to the track you are rolling out to.
 2. Paste the release notes below (they cover v0.3.12 too, since it was skipped).
 3. Update screenshots to show the current interface, including night mode.
@@ -77,10 +97,14 @@ show when Play has a newer version than the one installed:
 1. Install v0.3.10 or later from your testing track.
 2. Publish a later build (higher version code) to the same track.
 3. Open the installed app: Play asks to update, downloads it in the
-   background, then the app shows "A new version of MuscleTrack is ready"
+   background, then the app shows "A new version of Muscle UI is ready"
    with a Restart button.
 
 ## Suggested release notes
+What's new in Muscle UI 0.3.14:
+- MuscleTrack is now called Muscle UI. Your workouts, health records, settings and avatar are all kept.
+
+v0.3.13 (if it is not released yet):
 What's new in MuscleTrack 0.3.13:
 - Your avatar: pick one of 50 3D portraits and change its skin, hair and eye colour
 - Personal profile: name, age and gender

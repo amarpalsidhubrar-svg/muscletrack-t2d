@@ -1,4 +1,4 @@
-# MuscleTrack — Version 0.3
+# Muscle UI (formerly MuscleTrack) — Version 0.3
 
 A Flutter Android workout logger for recording training sessions and reviewing strength progress.
 
@@ -23,4 +23,4 @@ Version 0.3 is focused on workout records. It does not provide meal logging, die
 
 ## Android identity
 - Application ID: `au.com.muscletrack.t2d` (retained for continuity with the existing Google Play app)
-- Display name: **MuscleTrack**
+- Display name: **Muscle UI** (MuscleTrack up to v0.3.13)
