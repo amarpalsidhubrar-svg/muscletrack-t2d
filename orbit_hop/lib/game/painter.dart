@@ -985,8 +985,10 @@ class GamePainter extends CustomPainter {
     }
   }
 
+  /// Perspective scale for a distance [z] ahead (1 at the ship). Past the
+  /// ship (z < 0) objects keep growing as they fly by the camera.
   static double _project(double z) =>
-      1 / (1 + math.max(z, -0.2) * _perspective);
+      z >= 0 ? 1 / (1 + z * _perspective) : 1 - z * 6;
 
   void _paintWarpObject(
     Canvas canvas,
