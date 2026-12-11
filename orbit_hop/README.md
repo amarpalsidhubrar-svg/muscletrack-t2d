@@ -39,8 +39,8 @@ flutter analyze
 flutter test
 ```
 
-The tests include an "autopilot" that plays 90 seconds at top speed, which
-checks that every meteor pattern the game generates can be dodged.
+The tests include an "autopilot" that flies four full rounds, up to all five
+orbits, which checks that every meteor wave the game generates can be dodged.
 
 ## Code layout
 
@@ -62,5 +62,5 @@ in `_spawnAhead()`.
 
 - Sound effects and music (`audioplayers` package)
 - Power-ups (shield, slow-motion)
-- Unlockable comet colours bought with collected stars
+- Unlockable ship skins bought with collected stars
 - Play Store / App Store listing, app icon and splash screen
