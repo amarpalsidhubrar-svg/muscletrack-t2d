@@ -1,6 +1,6 @@
 # Muscle UI v0.3.14 — Google Play release checklist
 
-## v0.3.14: the app is now called Muscle UI
+## v0.3.14: Muscle UI, Settings, a tidier Home and automatic session RPE
 - [x] Version: `0.3.14+44` (after `0.3.13+43`)
 - [x] "Muscle UI" everywhere the app shows its name (Home, welcome page, About,
       update message, reminder text, notes on charts and forms); About says it
@@ -9,13 +9,22 @@
 - [x] Application ID `au.com.muscletrack.t2d`, database and saved settings
       unchanged, so it updates the existing app and keeps all data
 - [x] Updated privacy-policy text (new name, with the old name noted)
+- [x] The More tab is now Settings (gear icon); its page is headed Settings,
+      with Appearance, the daily reminder and "About Muscle UI"
+- [x] Home: one "Log today" card (the second "Today's log" card is gone);
+      Workout history and Most recent workout removed from Home (past
+      workouts are on the Workouts tab); Training calendar and Body progress stay
+- [x] Post-workout: session RPE is worked out automatically as the rounded
+      average RPE of the rated sets (shown with how many sets it uses); the
+      1-10 picker is gone; older hand-picked values are kept until sets are rated
 
 ### Play Console for v0.3.14
 1. Run the **Google Play signed AAB** workflow with release `0.3.14` and upload
    the `.aab` from the `muscleui-v0314-play-aab` artifact.
 2. Store listing > App name: `Muscle UI`. Update the descriptions from
    PLAY_STORE_LISTING.md (they now say Muscle UI).
-3. Paste the v0.3.14 release notes below.
+3. Paste the v0.3.14 release notes below (or the first-production notes if
+   this is the first public version).
 4. Publish the updated docs/privacy-policy.html (same web address).
 5. Health apps declaration and Data safety: no change (no new data).
 6. Screenshots: replace any that show the old name on Home or the welcome page.
@@ -36,7 +45,7 @@
 - [x] Workout timer
 - [x] Daily activity entered manually from a smartwatch (steps, active minutes, active kcal)
 - [x] Blue night mode
-- [x] Daily workout reminder (local notification, on/off and time in More); default 8:00 am with a "Good morning" message, skipped on days already logged
+- [x] Daily workout reminder (local notification, on/off and time in Settings); default 8:00 am with a "Good morning" message, skipped on days already logged
 - [x] In-app updates from Google Play (background download, then Restart)
 - [x] Beating-heart animation in the Home greeting card
 - [x] Copy a previous workout into a new entry (Log Workout and Workout history)
@@ -54,9 +63,9 @@
 - [x] Health biometrics on Home: weight (kg), blood pressure (mmHg), fasting blood sugar (mmol/L), HbA1c (% with mmol/mol) and cholesterol LDL/HDL/non-HDL (mmol/L); trends from 1 week to 10 years; values are recorded and charted only (no ranges, flags or advice)
 - [x] Body composition (body fat %, muscle mass, bone mass, body water %, visceral fat rating, waist circumference cm), one chart per measure
 - [x] Medication log at the bottom of Home (name, dose, date; any medication, no presets); starts and dose changes are marked on the biometrics charts; no advice
-- [x] Appearance (More > Appearance): 9 one-tap themes, 13 wallpapers, 9 accent colours, 10 font colours, 4 text sizes and 9 fonts (Atkinson Hyperlegible, Lato, Poppins, Barlow, PT Serif, Space Mono, Comic Neue, Patrick Hand, bundled under the SIL Open Font License)
+- [x] Appearance (Settings > Appearance): 9 one-tap themes, 13 wallpapers, 9 accent colours, 10 font colours, 4 text sizes and 9 fonts (Atkinson Hyperlegible, Lato, Poppins, Barlow, PT Serif, Space Mono, Comic Neue, Patrick Hand, bundled under the SIL Open Font License)
 - [x] Avatar designer (Your account > Design your avatar): 50 3D portraits (25 men, 25 women) filtered by men/women and hairstyle, with skin (8), hair (12) and eye (7) colours; or a drawn avatar (skin, face, hair and colour, eyes, eyebrows, mouth, facial hair, glasses, headwear, outfit and colour, background); shown on Home and the account screen; saved on the device and removed with all app data
-- [x] More shows the exact version, e.g. "Version 0.3.13 (build 43)"
+- [x] Settings shows the exact version, e.g. "Version 0.3.14 (build 44)"
 - [x] Local SQLite storage (database v4 adds age and gender, v5 a per-set RPE column, v6 a biometrics table, v7 body composition columns and a medications table; existing data is kept)
 - [x] No meal or dietary logging
 - [x] No dosing advice, reminders to take medication or medication management
@@ -103,6 +112,18 @@ show when Play has a newer version than the one installed:
 ## Suggested release notes
 What's new in Muscle UI 0.3.14:
 - MuscleTrack is now called Muscle UI. Your workouts, health records, settings and avatar are all kept.
+- Session RPE is now worked out for you from the RPE of your sets
+- A tidier Home page, and the More tab is now Settings
+
+First production release (new users), if 0.3.14 is the first public version:
+Welcome to Muscle UI (formerly MuscleTrack), a private workout log:
+- Log exercises, sets, reps, load and RPE; session RPE is worked out for you
+- Body progress in 3D and strength charts for each muscle group
+- Health readings and body composition, with trends
+- A personal medication log, marked on your charts
+- 3D avatars, themes and fonts
+- Daily reminder at 8 am
+Everything stays on your phone.
 
 v0.3.13 (if it is not released yet):
 What's new in MuscleTrack 0.3.13:

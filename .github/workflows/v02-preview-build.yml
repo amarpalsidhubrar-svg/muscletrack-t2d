@@ -94,6 +94,15 @@ jobs:
       - name: Apply v0.3.14 app name (Muscle UI)
         run: python tool/apply_app_name_v0314.py
 
+      - name: Apply v0.3.14 Settings tab
+        run: python tool/apply_settings_tab_v0314.py
+
+      - name: Apply v0.3.14 Home clean-up
+        run: python tool/apply_home_cleanup_v0314.py
+
+      - name: Apply v0.3.14 automatic session RPE
+        run: python tool/apply_auto_session_rpe_v0314.py
+
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh

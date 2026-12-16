@@ -52,6 +52,8 @@ Adults (18+)
 ## Release notes
 What's new in Muscle UI 0.3.14:
 - MuscleTrack is now called Muscle UI. Your workouts, health records, settings and avatar are all kept.
+- Session RPE is now worked out for you from the RPE of your sets
+- A tidier Home page, and the More tab is now Settings
 
 ## Policy positioning
 General fitness and workout logging, with user-entered health measurements, a personal medication log and trends. No diagnosis, target ranges, treatment or dosing advice, or disease management.

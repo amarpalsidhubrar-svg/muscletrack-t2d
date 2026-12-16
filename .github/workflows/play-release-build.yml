@@ -104,6 +104,18 @@ jobs:
         if: ${{ inputs.release != '0.3.13' }}
         run: python tool/apply_app_name_v0314.py
 
+      - name: Apply v0.3.14 Settings tab
+        if: ${{ inputs.release != '0.3.13' }}
+        run: python tool/apply_settings_tab_v0314.py
+
+      - name: Apply v0.3.14 Home clean-up
+        if: ${{ inputs.release != '0.3.13' }}
+        run: python tool/apply_home_cleanup_v0314.py
+
+      - name: Apply v0.3.14 automatic session RPE
+        if: ${{ inputs.release != '0.3.13' }}
+        run: python tool/apply_auto_session_rpe_v0314.py
+
       - name: Set Play version
         run: |
           if [ "${{ inputs.release }}" = "0.3.13" ]; then v='0.3.13+43'; else v='0.3.14+44'; fi
