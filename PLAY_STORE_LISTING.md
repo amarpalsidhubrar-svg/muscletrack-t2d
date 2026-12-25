@@ -12,7 +12,7 @@ Muscle UI
 Log workouts, sets, reps and strength progress in one simple training app.
 
 ## Full description
-Muscle UI is a straightforward workout log designed to help users record training sessions and review their progress over time.
+Muscle UI is a straightforward workout log designed to help you record training sessions and review your progress over time.
 
 Record exercises, sets, repetitions, load, workout duration and notes. Use the training calendar to see completed sessions, revisit workout history, edit previous logs and follow strength trends.
 
@@ -39,9 +39,9 @@ Key features:
 - Local-only storage on the Android device
 - User-controlled deletion of locally stored records
 
-Muscle UI records and charts the health measurements and medications you enter, such as blood sugar, HbA1c, blood pressure, cholesterol and your medication log. It does not interpret them, diagnose any condition, or give treatment or dosing advice. Talk to your doctor or another healthcare professional about your readings and medications.
+Muscle UI records and charts the health measurements and medications you enter, such as blood sugar, HbA1c, blood pressure, cholesterol and your medication log. It is for informational self-tracking only: it does not interpret your readings, diagnose any condition, or give treatment, medication or dosing advice. Talk to your doctor or another healthcare professional about your readings and medications.
 
-Muscle UI does not use advertising, analytics or a developer-operated cloud database. Your records remain on the device.
+Muscle UI has no advertising, analytics or cloud account. Everything you enter stays on your Android device and is not sent to Cardiologics.
 
 ## Suggested category
 Health & Fitness
