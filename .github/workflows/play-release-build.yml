@@ -1,4 +1,4 @@
-# Muscle UI (formerly MuscleTrack) v0.3.14 Play build: same patch chain as the preview APK
+# Muscle UI (formerly MuscleTrack) v0.3.15 Play build: same patch chain as the preview APK
 name: Google Play signed AAB
 
 on:
@@ -7,8 +7,8 @@ on:
       release:
         description: Version to build (0.3.13 stops before the v0.3.14 steps and keeps the name MuscleTrack)
         type: choice
-        options: ['0.3.14', '0.3.13']
-        default: '0.3.14'
+        options: ['0.3.15', '0.3.13']
+        default: '0.3.15'
   push:
     branches: [ feature/v0.2-muscle-health ]
     paths:
@@ -116,9 +116,13 @@ jobs:
         if: ${{ inputs.release != '0.3.13' }}
         run: python tool/apply_auto_session_rpe_v0314.py
 
+      - name: Apply v0.3.15 fitness-only
+        if: ${{ inputs.release != '0.3.13' }}
+        run: python tool/apply_fitness_only_v0315.py
+
       - name: Set Play version
         run: |
-          if [ "${{ inputs.release }}" = "0.3.13" ]; then v='0.3.13+43'; else v='0.3.14+44'; fi
+          if [ "${{ inputs.release }}" = "0.3.13" ]; then v='0.3.13+43'; else v='0.3.15+45'; fi
           sed -i "s/^version:.*/version: $v/" pubspec.yaml
           grep -x "version: $v" pubspec.yaml
 
@@ -197,6 +201,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.release == '0.3.13' && 'muscletrack-v0313' || 'muscleui-v0314' }}-play-aab
+          name: ${{ inputs.release == '0.3.13' && 'muscletrack-v0313' || 'muscleui-v0315' }}-play-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30

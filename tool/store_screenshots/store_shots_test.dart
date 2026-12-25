@@ -1,10 +1,10 @@
 // Play Store phone screenshots (1080 x 1920) with sample data.
+// ignore_for_file: invalid_use_of_visible_for_testing_member
 // Run: SHOT_DIR=... flutter test test/store_shots_test.dart --update-goldens
 import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:muscletrack_t2d/app_database.dart';
@@ -212,7 +212,7 @@ void main() {
     Navigator.of(tester.element(find.byType(MuscleStrengthScreen))).pop();
     await _frames(tester, 14);
 
-    // 5: weight trend with supplement markers
+    // 5: weight trend
     await push(tester, BiometricDetailScreen(store: store, type: BiometricType.weight));
     await tester.tap(find.text('6 months').first);
     await _frames(tester, 8);
@@ -248,8 +248,8 @@ void main() {
     await tester.pumpWidget(MuscleTrackApp(store: store));
     await _frames(tester, 16);
     final home = find.byType(Scrollable).first;
-    await tester.scrollUntilVisible(find.text('Health biometrics'), 300, scrollable: home);
-    Scrollable.ensureVisible(tester.element(find.text('Health biometrics')), alignment: .05);
-    await shot(tester, '8_night_health');
+    await tester.scrollUntilVisible(find.text('Body measurements'), 300, scrollable: home);
+    Scrollable.ensureVisible(tester.element(find.text('Daily activity')), alignment: .02);
+    await shot(tester, '8_night_measurements');
   });
 }

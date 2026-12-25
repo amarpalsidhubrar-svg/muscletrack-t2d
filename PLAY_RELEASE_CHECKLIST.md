@@ -1,4 +1,32 @@
-# Muscle UI v0.3.14 — Google Play release checklist
+# Muscle UI v0.3.15 — Google Play release checklist
+
+## v0.3.15: fitness-only (version code 45)
+v0.3.14 (code 44) was rejected twice: first "Inaccurate Health Apps
+Declaration" (old T2D description), then "Violation of Play Console
+Requirements" after declaring Diseases and Conditions Management and
+Medication and Treatment Management, which only organisation accounts may
+publish. v0.3.15 = v0.3.14 plus:
+- [x] Home "Body measurements" card: weight and body composition only; blood
+      pressure, fasting blood sugar, HbA1c and cholesterol hidden (not in
+      "Add a reading"); Medication log card removed; no medication markers
+- [x] Saved readings and medication entries kept in the database, hidden
+- [x] Settings privacy text, store listing and privacy policy updated (not a
+      medical device; body measurements only)
+
+### Play Console for v0.3.15
+1. Run the **Google Play signed AAB** workflow with release `0.3.15` and upload
+   the `.aab` from `muscleui-v0315-play-aab` as a new release (code 44 cannot
+   be reused).
+2. App content > Health apps: tick only **Activity and Fitness**; untick
+   Diseases and Conditions Management, Medication and Treatment Management
+   and Other.
+3. Store listing: paste the full description from PLAY_STORE_LISTING.md and
+   replace screenshot 5 and 8 with the new files in store/phone_screenshots
+   (8 is now 8_night_measurements.png).
+4. Publish the updated docs/privacy-policy.html.
+5. Paste the release notes below, then Publishing overview > Send changes
+   for review.
+
 
 ## v0.3.14: Muscle UI, Settings, a tidier Home and automatic session RPE
 - [x] Version: `0.3.14+44` (after `0.3.13+43`)
@@ -116,19 +144,25 @@ show when Play has a newer version than the one installed:
    with a Restart button.
 
 ## Suggested release notes
+What's new in Muscle UI 0.3.15:
+- MuscleTrack is now called Muscle UI. Your workouts, settings and avatar are all kept.
+- Session RPE is now worked out for you from the RPE of your sets
+- A tidier Home page, and the More tab is now Settings
+- Body measurements on Home: weight and body composition, with trends
+
+v0.3.14 notes (not released):
 What's new in Muscle UI 0.3.14:
 - MuscleTrack is now called Muscle UI. Your workouts, health records, settings and avatar are all kept.
 - Session RPE is now worked out for you from the RPE of your sets
 - A tidier Home page, and the More tab is now Settings
 
-First production release (new users), if 0.3.14 is the first public version:
+First production release (new users), if 0.3.15 is the first public version:
 Welcome to Muscle UI (formerly MuscleTrack), a private workout log:
 - Log exercises, sets, reps, load and RPE; session RPE is worked out for you
 - Body progress in 3D and strength charts for each muscle group
-- Health readings and body composition, with trends
-- A personal medication log, marked on your charts
+- Weight and body composition trends
+- Training calendar, streaks and a daily reminder
 - 3D avatars, themes and fonts
-- Daily reminder at 8 am
 Everything stays on your phone.
 
 v0.3.13 (if it is not released yet):

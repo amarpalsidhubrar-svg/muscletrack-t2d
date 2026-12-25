@@ -29,9 +29,7 @@ Key features:
 - A personal profile with your name, age and gender
 - Streaks, levels and a 3D body map of the muscles you train
 - A 3D body progress heat map with prompts for muscle groups you have not trained
-- Health biometrics you enter: weight, blood pressure, fasting blood sugar, HbA1c and cholesterol (LDL, HDL, non-HDL), with trends over time
-- Body composition from your scale: body fat, muscle, bone, water, visceral fat and waist
-- A personal medication log (name, dose and date), marked on your biometric charts
+- Body measurements you enter: weight and body composition from your scale (body fat, muscle, bone, water, visceral fat and waist), with trends over time
 - Appearance settings: themes, wallpapers, accent and font colours, text size and fonts
 - Your own avatar: 50 3D portraits with your choice of skin, hair and eye colour, or a drawn avatar
 - Optional daily reminder (8 am by default)
@@ -39,7 +37,7 @@ Key features:
 - Local-only storage on the Android device
 - User-controlled deletion of locally stored records
 
-Muscle UI records and charts the health measurements and medications you enter, such as blood sugar, HbA1c, blood pressure, cholesterol and your medication log. It is for informational self-tracking only: it does not interpret your readings, diagnose any condition, or give treatment, medication or dosing advice. Talk to your doctor or another healthcare professional about your readings and medications.
+Muscle UI is a workout and fitness log for your own records. It is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Talk to a healthcare professional before starting a new exercise programme.
 
 Muscle UI has no advertising, analytics or cloud account. Everything you enter stays on your Android device and is not sent to Cardiologics.
 
@@ -50,17 +48,22 @@ Health & Fitness
 Adults (18+)
 
 ## Release notes
-What's new in Muscle UI 0.3.14:
-- MuscleTrack is now called Muscle UI. Your workouts, health records, settings and avatar are all kept.
+What's new in Muscle UI 0.3.15:
+- MuscleTrack is now called Muscle UI. Your workouts, settings and avatar are all kept.
 - Session RPE is now worked out for you from the RPE of your sets
 - A tidier Home page, and the More tab is now Settings
+- Body measurements on Home: weight and body composition, with trends
 
 ## Policy positioning
-Workout logging and fitness tracking, with user-entered health measurements (weight, body composition, blood pressure, blood sugar, HbA1c, cholesterol), a personal medication log and trends. No diagnosis, target ranges, treatment or dosing advice.
+Workout logging and fitness tracking, with user-entered body weight and body composition and their trends. Not a medical device; no diagnosis, targets, treatment or medication features.
 
 ## Health apps declaration (Play Console > App content > Health apps)
-Tick these, to match the app and this description:
-- Activity and Fitness: workouts, sets, strength progress, daily activity
-- Diseases and Conditions Management: blood sugar, HbA1c, blood pressure and cholesterol logs
-- Medication and Treatment Management: the personal medication log (name, dose, date)
-The store listing must not describe the app as made for a specific disease (the old "MuscleTrack T2D ... for adults with Type 2 diabetes" description was rejected on 25 Dec 2026 for not matching the declaration).
+Tick only **Activity and Fitness** (workouts, sets, strength progress, daily
+activity, body weight and body composition). Leave Other unticked.
+
+History: v0.3.14 was rejected twice on Play. First for an inaccurate
+declaration (the old "MuscleTrack T2D ... for adults with Type 2 diabetes"
+description); then, after declaring Diseases and Conditions Management and
+Medication and Treatment Management, because those medical categories can only
+be published from an organisation account. v0.3.15 removes those features from
+view (data kept on the device) so a personal account can publish it.

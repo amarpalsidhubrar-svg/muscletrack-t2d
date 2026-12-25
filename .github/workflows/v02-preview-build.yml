@@ -1,4 +1,4 @@
-name: Muscle UI v0.3.14 preview APK
+name: Muscle UI v0.3.15 preview APK
 
 on:
   workflow_dispatch:
@@ -103,6 +103,9 @@ jobs:
       - name: Apply v0.3.14 automatic session RPE
         run: python tool/apply_auto_session_rpe_v0314.py
 
+      - name: Apply v0.3.15 fitness-only
+        run: python tool/apply_fitness_only_v0315.py
+
       - name: Create Android runner
         run: |
           chmod +x tool/bootstrap_android.sh
@@ -154,6 +157,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: muscleui-v0314-preview-apk
+          name: muscleui-v0315-preview-apk
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 30
