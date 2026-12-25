@@ -39,7 +39,7 @@ Key features:
 - Local-only storage on the Android device
 - User-controlled deletion of locally stored records
 
-Muscle UI is a general fitness and workout-tracking app. Health measurements and medications are recorded and charted as you enter them; Muscle UI does not interpret them. It does not provide medical diagnosis, treatment or dosing advice, diet planning or disease-management functions.
+Muscle UI records and charts the health measurements and medications you enter, such as blood sugar, HbA1c, blood pressure, cholesterol and your medication log. It does not interpret them, diagnose any condition, or give treatment or dosing advice. Talk to your doctor or another healthcare professional about your readings and medications.
 
 Muscle UI does not use advertising, analytics or a developer-operated cloud database. Your records remain on the device.
 
@@ -56,4 +56,11 @@ What's new in Muscle UI 0.3.14:
 - A tidier Home page, and the More tab is now Settings
 
 ## Policy positioning
-General fitness and workout logging, with user-entered health measurements, a personal medication log and trends. No diagnosis, target ranges, treatment or dosing advice, or disease management.
+Workout logging and fitness tracking, with user-entered health measurements (weight, body composition, blood pressure, blood sugar, HbA1c, cholesterol), a personal medication log and trends. No diagnosis, target ranges, treatment or dosing advice.
+
+## Health apps declaration (Play Console > App content > Health apps)
+Tick these, to match the app and this description:
+- Activity and Fitness: workouts, sets, strength progress, daily activity
+- Diseases and Conditions Management: blood sugar, HbA1c, blood pressure and cholesterol logs
+- Medication and Treatment Management: the personal medication log (name, dose, date)
+The store listing must not describe the app as made for a specific disease (the old "MuscleTrack T2D ... for adults with Type 2 diabetes" description was rejected on 25 Dec 2026 for not matching the declaration).

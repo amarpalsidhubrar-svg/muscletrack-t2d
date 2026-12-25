@@ -26,7 +26,13 @@
 3. Paste the v0.3.14 release notes below (or the first-production notes if
    this is the first public version).
 4. Publish the updated docs/privacy-policy.html (same web address).
-5. Health apps declaration and Data safety: no change (no new data).
+5. Health apps declaration (App content > Health apps): tick Activity and
+   Fitness, Diseases and Conditions Management, and Medication and Treatment
+   Management. v0.3.14 was rejected on 25 Dec 2026 ("Inaccurate Health Apps
+   Declaration") because these were missing while the old "MuscleTrack T2D"
+   description (Type 2 diabetes, medication timeline) was still on the listing.
+   Replace the store listing text with PLAY_STORE_LISTING.md first.
+   Data safety: no change (no new data).
 6. Screenshots: replace any that show the old name on Home or the welcome page.
 
 ## Technical release readiness (v0.3.13 and earlier)
