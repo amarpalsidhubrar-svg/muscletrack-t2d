@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
+import 'chase_view.dart';
 import 'warp.dart';
 import 'world.dart';
 
@@ -79,31 +80,56 @@ class GamePainter extends CustomPainter {
   }
 
   void _paintOrbitScene(Canvas canvas, Size size) {
-    final centre = Offset(size.width / 2, size.height * 0.54);
-    final scale =
-        math.min(size.width, size.height) * 0.44 / (world.viewRadius + 0.2);
+    final view = _chaseView(size);
+    final body = Offset(size.width * 0.74, size.height * 0.27);
 
-    _paintBackground(canvas, size, centre);
-    _paintSky(canvas, size, centre);
+    _paintBackground(canvas, size, body);
+    _paintSky(canvas, size, view);
+
+    // The star (or planet) hangs at the top right: the track bends around it.
+    final bodyScale = size.width * 0.36 * GameArt.coreFraction / coreRadius;
+    canvas.save();
+    canvas.translate(body.dx, body.dy);
+    if (world.starSystem == StarSystem.ringedPlanet) {
+      _paintPlanet(canvas, bodyScale * 0.62);
+    } else {
+      _paintNeutronStar(canvas, bodyScale);
+    }
+    canvas.restore();
 
     canvas.save();
     if (world.shake > 0) {
       final s = world.shake * world.shake * 14;
       canvas.translate(math.sin(time * 90) * s, math.cos(time * 77) * s);
     }
-    canvas.translate(centre.dx, centre.dy);
 
-    if (world.starSystem == StarSystem.ringedPlanet) {
-      _paintPlanet(canvas, scale);
-    } else {
-      _paintNeutronStar(canvas, scale);
+    _paintTrack(canvas, size, view);
+    _paintWaves(canvas, view);
+
+    // Far objects first; the ship goes in between so passing meteors
+    // overlap it correctly.
+    final ship = view.project(world.playerRadius, 0, 0.06);
+    final items = <(double, void Function())>[];
+    for (final o in world.objects) {
+      final ahead = o.angle - world.playerAngle;
+      if (ahead < -0.45 || ahead > _trackAhead) continue;
+      final lift = switch (o.kind) {
+        ObjectKind.meteor => GameWorld.meteorSize * 1.5,
+        ObjectKind.star => GameWorld.starSize * 1.6,
+        ObjectKind.nova => GameWorld.novaSize * 1.6,
+      };
+      final p = view.project(GameWorld.ringRadius(o.ring), ahead, lift);
+      if (p == null) continue;
+      items.add((p.depth, () => _paintObject(canvas, o, p, ahead, body)));
     }
-    _paintRings(canvas, scale);
-    _paintWaves(canvas, scale);
-    _paintObjects(canvas, scale);
-    _paintSparks(canvas, scale);
-    if (world.phase != GamePhase.over) _paintShip(canvas, scale);
-
+    if (ship != null && world.phase != GamePhase.over) {
+      items.add((ship.depth, () => _paintShip(canvas, view, ship)));
+    }
+    items.sort((a, b) => b.$1.compareTo(a.$1));
+    for (final it in items) {
+      it.$2();
+    }
+    _paintSparks(canvas, view);
     canvas.restore();
 
     if (world.flash > 0) {
@@ -114,9 +140,29 @@ class GamePainter extends CustomPainter {
     }
   }
 
+  /// How far ahead (radians) the track and objects are drawn.
+  static const _trackAhead = 3.0;
+
+  ChaseView _chaseView(Size size) {
+    // The camera eases toward the ship's lane, so hops slide the view a bit.
+    final mid = (GameWorld.baseRadius + world.viewRadius) / 2;
+    // Pull back a little as orbits are added so every lane stays in view.
+    final lanes =
+        (world.viewRadius - GameWorld.baseRadius) / GameWorld.ringSpacing + 1;
+    return ChaseView(
+      size,
+      cameraRadius: mid + (world.playerRadius - mid) * 0.3,
+      zoom: 1 - 0.07 * (lanes - 2),
+    );
+  }
+
+  /// Fades things out toward the far end of the drawn track.
+  static double _distanceFade(double ahead) =>
+      ((_trackAhead - ahead) / 0.9).clamp(0.0, 1.0);
+
   // ---------------------------------------------------------------- backdrop
 
-  void _paintBackground(Canvas canvas, Size size, Offset centre) {
+  void _paintBackground(Canvas canvas, Size size, Offset body) {
     final rect = Offset.zero & size;
     canvas.drawRect(
       rect,
@@ -130,26 +176,20 @@ class GamePainter extends CustomPainter {
 
     final bg = art.background;
     if (bg != null) {
-      // Cover the screen with the nebula, its star anchored on the orbit centre.
+      // Cover the screen with the nebula, its star behind the central body.
       final c = GameArt.backgroundStarCentre;
       final w = bg.width.toDouble(), h = bg.height.toDouble();
       var s = [
-        centre.dx / c.dx,
-        (size.width - centre.dx) / (w - c.dx),
-        centre.dy / c.dy,
-        (size.height - centre.dy) / (h - c.dy),
+        body.dx / c.dx,
+        (size.width - body.dx) / (w - c.dx),
+        body.dy / c.dy,
+        (size.height - body.dy) / (h - c.dy),
       ].reduce(math.max);
-      s *= 1.06 + 0.03 * math.sin(time * 0.07); // slow breathing zoom
-      final dst = Rect.fromLTWH(
-        centre.dx - c.dx * s,
-        centre.dy - c.dy * s,
-        w * s,
-        h * s,
-      );
+      s *= 1.04 + 0.03 * math.sin(time * 0.07); // slow breathing zoom
       canvas.drawImageRect(
         bg,
         Rect.fromLTWH(0, 0, w, h),
-        dst,
+        Rect.fromLTWH(body.dx - c.dx * s, body.dy - c.dy * s, w * s, h * s),
         Paint()
           ..filterQuality = FilterQuality.high
           ..colorFilter = world.starSystem == StarSystem.ringedPlanet
@@ -158,57 +198,36 @@ class GamePainter extends CustomPainter {
       );
     }
 
-    // Darken the backdrop behind the orbits so meteors and stars stand out.
-    final playR = math.min(size.width, size.height) * 0.62;
-    canvas.drawCircle(
-      centre,
-      playR,
-      Paint()
-        ..shader = RadialGradient(
-          colors: const [
-            Color(0x99050714),
-            Color(0x66050714),
-            Color(0x00050714),
-          ],
-          stops: const [0.0, 0.6, 1.0],
-        ).createShader(Rect.fromCircle(center: centre, radius: playR)),
-    );
-
-    // Vignette so the play area reads clearly.
+    // Darken the lower screen, where the track is, so objects stand out.
     canvas.drawRect(
       rect,
       Paint()
-        ..shader = RadialGradient(
-          center: Alignment(0, (centre.dy / size.height) * 2 - 1),
-          radius: 0.95,
-          colors: const [
-            Color(0x00000000),
-            Color(0x22000000),
-            Color(0xCC03040C),
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0x00050714),
+            Color(0x00050714),
+            Color(0x99050714),
+            Color(0xDD03040C),
           ],
-          stops: const [0.0, 0.55, 1.0],
+          stops: [0.0, 0.32, 0.6, 1.0],
         ).createShader(rect),
     );
   }
 
-  void _paintSky(Canvas canvas, Size size, Offset centre) {
-    final maxR =
-        math.sqrt(size.width * size.width + size.height * size.height) / 2;
+  void _paintSky(Canvas canvas, Size size, ChaseView view) {
+    // Distant stars wheel past as the ship turns: one full sweep per orbit.
+    final span = 2 * math.pi * ChaseView.focal * size.width;
+    final shift = world.playerAngle * ChaseView.focal * size.width;
     final paint = Paint();
     for (final s in _sky) {
-      // Three depth layers turn slowly with the system for parallax.
-      final a = s.angle + time * (0.006 + s.layer * 0.006);
-      final p =
-          centre + Offset(math.cos(a), math.sin(a)) * (s.dist * maxR * 1.1);
-      if (p.dx < -4 ||
-          p.dy < -4 ||
-          p.dx > size.width + 4 ||
-          p.dy > size.height + 4) {
-        continue;
-      }
+      final x = (s.angle / (2 * math.pi) * span + shift) % span;
+      if (x > size.width + 4) continue;
+      final y = s.dist * size.height * 0.62;
       final tw = 0.45 + 0.45 * math.sin(time * (1.2 + s.layer) + s.phase);
       paint.color = Colors.white.withValues(alpha: tw * (0.4 + s.layer * 0.25));
-      canvas.drawCircle(p, s.size * (0.7 + s.layer * 0.3), paint);
+      canvas.drawCircle(Offset(x, y), s.size * (0.7 + s.layer * 0.3), paint);
     }
   }
 
@@ -281,71 +300,186 @@ class GamePainter extends CustomPainter {
     );
   }
 
-  void _paintRings(Canvas canvas, double scale) {
-    for (var i = 0; i < world.ringCount; i++) {
-      final isNew = i == world.ringCount - 1 && world.newRingReveal < 1;
-      final reveal = isNew
-          ? Curves.easeOutBack.transform(world.newRingReveal)
-          : 1.0;
-      final r =
-          GameWorld.ringRadius(i) * scale * (isNew ? 0.85 + 0.15 * reveal : 1);
+  // ---------------------------------------------------------------- track
+
+  void _paintTrack(Canvas canvas, Size size, ChaseView view) {
+    final n = world.ringCount;
+    const half = GameWorld.ringSpacing / 2;
+    const step = 0.06;
+    const from = -0.4;
+    final reveal = world.newRingReveal < 1
+        ? Curves.easeOut.transform(world.newRingReveal)
+        : 1.0;
+    final samples = <double>[
+      for (var a = from; a <= _trackAhead + 1e-6; a += step) a,
+    ];
+
+    double edgeRadius(int j) => GameWorld.ringRadius(0) - half + j * 2 * half;
+
+    // Projected points along a circle; null where behind the camera.
+    List<Offset?> line(double r, double lift) => [
+      for (final a in samples) view.project(r, a, lift)?.pos,
+    ];
+
+    // Draws a polyline piece by piece so it fades with distance.
+    void stroke(List<Offset?> pts, Paint paint, double alpha) {
+      final base = paint.color;
+      for (var k = 0; k + 1 < pts.length; k++) {
+        final a = pts[k], b = pts[k + 1];
+        if (a == null || b == null) continue;
+        final f = _distanceFade(samples[k]);
+        if (f <= 0) continue;
+        paint.color = base.withValues(alpha: base.a * alpha * f);
+        canvas.drawLine(a, b, paint);
+      }
+      paint.color = base;
+    }
+
+    // Fills the band between two lines, in fading slices.
+    void band(List<Offset?> a, List<Offset?> b, Color color) {
+      final paint = Paint();
+      for (var k = 0; k + 1 < a.length; k++) {
+        final a0 = a[k], a1 = a[k + 1], b0 = b[k], b1 = b[k + 1];
+        if (a0 == null || a1 == null || b0 == null || b1 == null) continue;
+        final f = _distanceFade(samples[k]);
+        if (f <= 0) continue;
+        paint.color = color.withValues(alpha: color.a * f);
+        canvas.drawPath(Path()..addPolygon([a0, a1, b1, b0], true), paint);
+      }
+    }
+
+    final edges = [for (var j = 0; j <= n; j++) line(edgeRadius(j), 0)];
+    for (var i = 0; i < n; i++) {
+      final isNew = i == n - 1 && reveal < 1;
       final current = i == world.targetRing && world.phase != GamePhase.over;
-      final alpha = (current ? 0.7 : 0.34) * reveal.clamp(0.0, 1.0);
-      canvas.drawCircle(
-        Offset.zero,
-        r,
+      final base = current
+          ? const Color(0xFF15405C)
+          : (i.isEven ? const Color(0xFF151B40) : const Color(0xFF1B234C));
+      band(
+        edges[i],
+        edges[i + 1],
+        base.withValues(alpha: (current ? 0.8 : 0.66) * (isNew ? reveal : 1)),
+      );
+    }
+
+    // Inner rim glows from the star; the outer edge is a raised barrier.
+    stroke(
+      edges.first,
+      Paint()
+        ..strokeWidth = 7
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFF7FB8FF).withValues(alpha: 0.35)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+      1,
+    );
+    stroke(
+      edges.first,
+      Paint()
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFFCFE6FF).withValues(alpha: 0.85),
+      1,
+    );
+    final wallTop = line(edgeRadius(n), 0.1);
+    band(
+      edges.last,
+      wallTop,
+      const Color(0xFF8A5CFF).withValues(alpha: 0.32 * reveal),
+    );
+    stroke(
+      wallTop,
+      Paint()
+        ..strokeWidth = 2
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFFD9A8FF).withValues(alpha: 0.9),
+      reveal,
+    );
+
+    // Orbit lines down the middle of each lane; the ship's lane in cyan.
+    for (var i = 0; i < n; i++) {
+      final isNew = i == n - 1 && reveal < 1;
+      final current = i == world.targetRing && world.phase != GamePhase.over;
+      final pts = line(GameWorld.ringRadius(i), 0.005);
+      final alpha = (current ? 0.9 : 0.42) * (isNew ? reveal : 1);
+      final colour = current ? _cyan : const Color(0xFF9FB4FF);
+      stroke(
+        pts,
         Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 6
-          ..color = (current ? _cyan : const Color(0xFF9FB4FF)).withValues(
-            alpha: alpha * 0.35,
-          )
+          ..strokeWidth = current ? 9 : 5
+          ..strokeCap = StrokeCap.round
+          ..color = colour.withValues(alpha: 0.35)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+        alpha,
       );
-      canvas.drawCircle(
-        Offset.zero,
-        r,
+      stroke(
+        pts,
         Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.8
-          ..color = (current ? _cyan : Colors.white).withValues(alpha: alpha),
+          ..strokeWidth = current ? 2.4 : 1.4
+          ..strokeCap = StrokeCap.round
+          ..color = current ? _cyan : Colors.white,
+        alpha,
       );
+    }
+
+    // Dashes on the lane dividers rush past to show speed.
+    const dashGap = 0.22, dashLen = 0.09;
+    final phase = world.playerAngle % dashGap;
+    final dash = Paint()..strokeCap = StrokeCap.round;
+    for (var j = 1; j < n; j++) {
+      final r = edgeRadius(j);
+      final isNew = j == n - 1 && reveal < 1;
+      for (var a = -phase - dashGap; a < _trackAhead; a += dashGap) {
+        final p0 = view.project(r, a, 0.004);
+        final p1 = view.project(r, a + dashLen, 0.004);
+        if (p0 == null || p1 == null) continue;
+        dash
+          ..strokeWidth = math.max(1, 0.02 * p0.scale)
+          ..color = Colors.white.withValues(
+            alpha: 0.6 * _distanceFade(a) * (isNew ? reveal : 1),
+          );
+        canvas.drawLine(p0.pos, p1.pos, dash);
+      }
     }
   }
 
   // ---------------------------------------------------------------- objects
 
-  void _paintObjects(Canvas canvas, double scale) {
-    for (final o in world.objects) {
-      final r = GameWorld.ringRadius(o.ring) * scale;
-      final pos = Offset(math.cos(o.angle) * r, math.sin(o.angle) * r);
-      final a = Curves.easeOut.transform(o.appear);
-      switch (o.kind) {
-        case ObjectKind.meteor:
-          _paintMeteor(
-            canvas,
-            pos,
-            GameWorld.meteorSize * 1.45 * scale * (0.5 + 0.5 * a),
-            a,
-            o,
-          );
-        case ObjectKind.star:
-          _paintGoldStar(
-            canvas,
-            pos,
-            GameWorld.starSize * 1.45 * scale * (0.4 + 0.6 * a),
-            a,
-            o,
-          );
-        case ObjectKind.nova:
-          _paintNova(
-            canvas,
-            pos,
-            GameWorld.novaSize * 1.3 * scale * (0.4 + 0.6 * a),
-            a,
-            o,
-          );
-      }
+  void _paintObject(
+    Canvas canvas,
+    OrbitObject o,
+    ChasePoint p,
+    double ahead,
+    Offset body,
+  ) {
+    final a = Curves.easeOut.transform(o.appear) * _distanceFade(ahead);
+    if (a <= 0.01) return;
+    // A soft shadow on the track under each object.
+    final ground = p.pos + Offset(0, p.scale * 0.11);
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: ground,
+        width: p.scale * 0.22,
+        height: p.scale * 0.07,
+      ),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.35 * a)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, p.scale * 0.02 + 0.5),
+    );
+    switch (o.kind) {
+      case ObjectKind.meteor:
+        final d = body - p.pos;
+        _paintMeteor(
+          canvas,
+          p.pos,
+          GameWorld.meteorSize * 1.55 * p.scale,
+          a,
+          o,
+          d / math.max(1, d.distance),
+        );
+      case ObjectKind.star:
+        _paintGoldStar(canvas, p.pos, GameWorld.starSize * 1.6 * p.scale, a, o);
+      case ObjectKind.nova:
+        _paintNova(canvas, p.pos, GameWorld.novaSize * 1.2 * p.scale, a, o);
     }
   }
 
@@ -355,6 +489,7 @@ class GamePainter extends CustomPainter {
     double size,
     double a,
     OrbitObject o,
+    Offset toStar,
   ) {
     // Ember glow.
     canvas.drawCircle(
@@ -370,8 +505,7 @@ class GamePainter extends CustomPainter {
         ).createShader(Rect.fromCircle(center: pos, radius: size * 1.9)),
     );
 
-    // Light comes from the neutron star at the origin.
-    final toStar = -pos / math.max(1, pos.distance);
+    // Light comes from the central star.
     canvas.save();
     canvas.translate(pos.dx, pos.dy);
     final spin = time * (0.6 + o.seed) + o.seed * 10;
@@ -529,76 +663,71 @@ class GamePainter extends CustomPainter {
 
   // ---------------------------------------------------------------- ship
 
-  void _paintShip(Canvas canvas, double scale) {
-    final pos = Offset(world.playerX * scale, world.playerY * scale);
-    final heading = world.playerHeading;
-    const length = 0.52; // world units, nose to tail
+  void _paintShip(Canvas canvas, ChaseView view, ChasePoint p) {
+    final r = world.playerRadius;
+    // Point the nose along the track, lean into the bend and into each hop.
+    final ahead = view.project(r, 0.12, 0.06);
+    var roll = 0.0;
+    if (ahead != null) {
+      final d = ahead.pos - p.pos;
+      roll = math.atan2(d.dy, d.dx) + math.pi / 2;
+    }
+    final hop = (world.targetRing - world.ringPos).clamp(-1.0, 1.0);
+    roll += 0.1 - hop * 0.3; // outwards is to the left on screen
 
-    // Engine glow behind the ship.
-    final back =
-        pos -
-        Offset(math.cos(heading), math.sin(heading)) * (length * 0.5 * scale);
+    final img = art.shipRear;
+    final width = 0.36 * p.scale;
+    final height = img == null ? width * 1.8 : width * img.height / img.width;
+    final bob = math.sin(time * 3.1) * width * 0.015;
+    final centre = p.pos + Offset(0, -height * 0.32 + bob);
+
+    // Shadow on the track.
+    canvas.drawOval(
+      Rect.fromCenter(
+        center: p.pos + Offset(0, p.scale * 0.04),
+        width: width * 0.9,
+        height: width * 0.22,
+      ),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.45)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, width * 0.05),
+    );
+
+    // Engine glow below the nozzles.
     final flicker = 0.85 + 0.15 * math.sin(time * 40);
+    final glowAt = centre + Offset(0, height * 0.36);
     canvas.drawCircle(
-      back,
-      0.13 * scale * flicker,
+      glowAt,
+      width * 0.55 * flicker,
       Paint()
         ..blendMode = BlendMode.plus
         ..shader = RadialGradient(
           colors: [
-            const Color(0xFFBFF0FF).withValues(alpha: 0.9),
-            const Color(0xFF3AA8FF).withValues(alpha: 0.35),
+            const Color(0xFFBFF0FF).withValues(alpha: 0.85),
+            const Color(0xFF3AA8FF).withValues(alpha: 0.3),
             const Color(0x00000000),
           ],
           stops: const [0.0, 0.35, 1.0],
-        ).createShader(Rect.fromCircle(center: back, radius: 0.13 * scale)),
-    );
-
-    canvas.drawCircle(
-      pos,
-      length * 0.55 * scale,
-      Paint()
-        ..shader =
-            RadialGradient(
-              colors: const [Color(0x8803040C), Color(0x0003040C)],
-            ).createShader(
-              Rect.fromCircle(center: pos, radius: length * 0.55 * scale),
-            ),
-    );
-    canvas.drawCircle(
-      pos,
-      length * 0.42 * scale,
-      Paint()
-        ..blendMode = BlendMode.plus
-        ..shader =
-            RadialGradient(
-              colors: [_cyan.withValues(alpha: 0.22), const Color(0x00000000)],
-            ).createShader(
-              Rect.fromCircle(center: pos, radius: length * 0.42 * scale),
-            ),
+        ).createShader(Rect.fromCircle(center: glowAt, radius: width * 0.55)),
     );
 
     canvas.save();
-    canvas.translate(pos.dx, pos.dy);
-    canvas.rotate(heading);
-    final img = art.ship;
+    canvas.translate(centre.dx, centre.dy);
+    canvas.rotate(roll);
     if (img != null) {
-      final w = length * scale;
-      final h = w * img.height / img.width;
       canvas.drawImageRect(
         img,
         Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble()),
-        Rect.fromCenter(center: Offset.zero, width: w, height: h),
+        Rect.fromCenter(center: Offset.zero, width: width, height: height),
         Paint()..filterQuality = FilterQuality.high,
       );
     } else {
-      final s = length * scale / 2;
       canvas.drawPath(
         Path()
-          ..moveTo(s, 0)
-          ..lineTo(-s * 0.8, -s * 0.5)
-          ..lineTo(-s * 0.5, 0)
-          ..lineTo(-s * 0.8, s * 0.5)
+          ..moveTo(0, -height / 2)
+          ..lineTo(width / 2, height / 2)
+          ..lineTo(0, height * 0.3)
+          ..lineTo(-width / 2, height / 2)
           ..close(),
         Paint()..color = const Color(0xFFE6E8EE),
       );
@@ -608,42 +737,58 @@ class GamePainter extends CustomPainter {
 
   // ---------------------------------------------------------------- effects
 
-  void _paintSparks(Canvas canvas, double scale) {
+  void _paintSparks(Canvas canvas, ChaseView view) {
     final paint = Paint()..blendMode = BlendMode.plus;
+    final maxSpark = view.size.width * 0.012;
     for (final s in world.sparks) {
+      final p = view.projectWorld(s.x, s.y, 0.08, world.playerAngle);
+      if (p == null || p.depth < 0.6) continue;
       final a = s.life.clamp(0.0, 1.0);
       paint.color = Color(s.color).withValues(alpha: a);
-      canvas.drawCircle(
-        Offset(s.x * scale, s.y * scale),
-        scale * s.size * (0.4 + a),
-        paint,
-      );
+      // Cap the size so sparks flying at the camera don't become blobs.
+      final r = math.min(p.scale * s.size * (0.4 + a), maxSpark);
+      canvas.drawCircle(p.pos, r, paint);
     }
   }
 
-  void _paintWaves(Canvas canvas, double scale) {
+  void _paintWaves(Canvas canvas, ChaseView view) {
     for (final w in world.waves) {
-      final c = Offset(w.x * scale, w.y * scale);
-      final r = w.radius * scale;
       final fade = (1 - w.progress).clamp(0.0, 1.0);
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 14 * fade + 2
-          ..blendMode = BlendMode.plus
-          ..color = Color(w.color).withValues(alpha: 0.25 * fade)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
-      );
-      canvas.drawCircle(
-        c,
-        r,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2.5
-          ..color = Color(w.color).withValues(alpha: 0.85 * fade),
-      );
+      final glow = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 16 * fade + 2
+        ..blendMode = BlendMode.plus
+        ..color = Color(w.color).withValues(alpha: 0.25 * fade)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+      final line = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3
+        ..color = Color(w.color).withValues(alpha: 0.85 * fade);
+      // Split the ring where it passes behind the camera.
+      var run = <Offset>[];
+      void flush() {
+        if (run.length > 1) {
+          canvas.drawPoints(ui.PointMode.polygon, run, glow);
+          canvas.drawPoints(ui.PointMode.polygon, run, line);
+        }
+        run = <Offset>[];
+      }
+
+      for (var i = 0; i <= 64; i++) {
+        final t = i / 64 * 2 * math.pi;
+        final p = view.projectWorld(
+          w.x + math.cos(t) * w.radius,
+          w.y + math.sin(t) * w.radius,
+          0.03,
+          world.playerAngle,
+        );
+        if (p == null) {
+          flush();
+        } else {
+          run.add(p.pos);
+        }
+      }
+      flush();
     }
   }
 

@@ -5,11 +5,15 @@ A one-touch arcade game for Android and iOS, built with Flutter.
 Your R-27 starfighter races around a neutron star. **Tap to hop** between
 orbits, dodge the meteors (+1 each) and grab gold stars (+3).
 
+The camera rides just behind and above the ship. The orbits form a banked
+track, like a stock-car oval: outer lanes sit higher, and the track always
+bends right, around the star at the top right of the screen.
+
 - **Rounds:** survive **30 seconds** to clear a round (+10 × round bonus).
   Each new round adds another meteor orbit, up to five, and starts faster.
 - **Controls:** with two orbits any tap hops. From round 2, tap the
-  **left half** to hop inward and the **right half** to hop outward
-  (arrow keys work too).
+  **right half** to move right, inward toward the star, and the **left half**
+  to move left, outward (arrow keys work too).
 - **White nova star:** rare. Collecting it (+5) sets off a shockwave that
   destroys every meteor nearby (+1 each).
 - **Warp challenge (after round 3, then every 3 rounds):** a short cutscene
@@ -55,6 +59,7 @@ which checks that every meteor wave and debris row can be dodged.
 | --- | --- |
 | `lib/game/world.dart` | Pure-Dart game rules: rounds, orbits, spawning, collisions, scoring, phases |
 | `lib/game/warp.dart` | Pure-Dart warp challenge: lanes, debris rows, swipes, reminders |
+| `lib/game/chase_view.dart` | The chase camera: projects the banked track, objects and ship into the screen |
 | `lib/game/painter.dart` | Draws everything with `CustomPainter`, using the images in `assets/images/` |
 | `assets/images/` | Starfighter sprites (side and rear views), neutron star, nebula backdrop and warp-tunnel still, all cut and prepared from the supplied concept art |
 | `assets/video/warp_loop.mp4` | The supplied warp video, re-cut into a seamless 5-second loop |
@@ -67,7 +72,9 @@ Difficulty knobs live at the top of `GameWorld` in `lib/game/world.dart`:
 `novaChance`, `novaBlastRadius`, `warpEvery` and the object sizes. Warp
 tuning (`duration`, `guideTime`, travel times) is at the top of `WarpRun` in
 `lib/game/warp.dart`. Meteor waves are built
-in `_spawnAhead()`.
+in `_spawnAhead()`. The camera (height, distance, tilt, zoom, how steep the
+banking is and how wide the bend looks) is tuned at the top of `ChaseView`
+in `lib/game/chase_view.dart`.
 
 ## Ideas for next steps
 

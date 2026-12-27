@@ -236,7 +236,8 @@ class _GameScreenState extends State<GameScreen>
     var direction = 0;
     if (_world.ringCount > 2 && _world.phase != GamePhase.warpIntro) {
       final width = context.size?.width ?? 1;
-      direction = e.localPosition.dx < width / 2 ? -1 : 1;
+      // The star is on the right: tap right to move in, left to move out.
+      direction = e.localPosition.dx < width / 2 ? 1 : -1;
     }
     if (_world.tap(direction: direction)) {
       _newBest = false;
@@ -277,6 +278,10 @@ class _GameScreenState extends State<GameScreen>
       dir = 0;
     }
     if (dir == null) return KeyEventResult.ignored;
+    // In orbit, left and right follow the screen: right is toward the star.
+    final sideways =
+        k == LogicalKeyboardKey.arrowLeft || k == LogicalKeyboardKey.arrowRight;
+    if (sideways && !_world.inWarp) dir = -dir;
     if (_paused) {
       setState(() => _paused = false);
     } else if (_world.tap(direction: dir)) {
@@ -472,14 +477,11 @@ class _Hud extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   _Hint(
-                    text: 'Tap left\nhop inward',
+                    text: 'Tap left\nmove out',
                     icon: Icons.chevron_left,
                     iconFirst: true,
                   ),
-                  _Hint(
-                    text: 'Tap right\nhop outward',
-                    icon: Icons.chevron_right,
-                  ),
+                  _Hint(text: 'Tap right\nmove in', icon: Icons.chevron_right),
                 ],
               ),
             ),
