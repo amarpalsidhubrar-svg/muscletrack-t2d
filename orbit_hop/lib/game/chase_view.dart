@@ -60,14 +60,14 @@ class ChaseView {
   static const up = 1.05;
 
   /// Camera turn to the right (into the bend) and tilt down, in radians.
-  static const yaw = 0.06;
+  static const yaw = 0.32;
   static const pitch = 0.5;
 
   /// Focal length as a fraction of the screen width.
   static const focal = 0.92;
 
   /// Where the ship's spot on the track appears, as a fraction of the screen.
-  static const shipAnchor = Offset(0.5, 0.82);
+  static const shipAnchor = Offset(0.44, 0.66);
 
   /// Points closer to the camera than this are not drawn.
   static const near = 0.18;

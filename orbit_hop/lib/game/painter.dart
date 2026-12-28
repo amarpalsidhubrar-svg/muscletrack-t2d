@@ -81,13 +81,16 @@ class GamePainter extends CustomPainter {
 
   void _paintOrbitScene(Canvas canvas, Size size) {
     final view = _chaseView(size);
-    final body = Offset(size.width * 0.74, size.height * 0.27);
+    final body = Offset(
+      size.width * bodyAnchor.dx,
+      size.height * bodyAnchor.dy,
+    );
 
     _paintBackground(canvas, size, body);
     _paintSky(canvas, size, view);
 
     // The star (or planet) hangs at the top right: the track bends around it.
-    final bodyScale = size.width * 0.36 * GameArt.coreFraction / coreRadius;
+    final bodyScale = size.width * 0.3 * GameArt.coreFraction / coreRadius;
     canvas.save();
     canvas.translate(body.dx, body.dy);
     if (world.starSystem == StarSystem.ringedPlanet) {
@@ -139,6 +142,9 @@ class GamePainter extends CustomPainter {
       );
     }
   }
+
+  /// Where the star (or planet) sits, as a fraction of the screen.
+  static const bodyAnchor = Offset(0.80, 0.34);
 
   /// How far ahead (radians) the track and objects are drawn.
   static const _trackAhead = 3.0;
@@ -303,10 +309,12 @@ class GamePainter extends CustomPainter {
   // ---------------------------------------------------------------- track
 
   void _paintTrack(Canvas canvas, Size size, ChaseView view) {
+    // Each line and lane is one path, faded toward the far end by a
+    // vertical gradient: a handful of draw calls per frame, no blurs.
     final n = world.ringCount;
     const half = GameWorld.ringSpacing / 2;
-    const step = 0.06;
-    const from = -0.4;
+    const step = 0.08;
+    const from = -1.0;
     final reveal = world.newRingReveal < 1
         ? Curves.easeOut.transform(world.newRingReveal)
         : 1.0;
@@ -316,84 +324,78 @@ class GamePainter extends CustomPainter {
 
     double edgeRadius(int j) => GameWorld.ringRadius(0) - half + j * 2 * half;
 
-    // Projected points along a circle; null where behind the camera.
-    List<Offset?> line(double r, double lift) => [
-      for (final a in samples) view.project(r, a, lift)?.pos,
+    List<Offset> line(double r, double lift) => [
+      for (final a in samples) ?view.project(r, a, lift)?.pos,
     ];
 
-    // Draws a polyline piece by piece so it fades with distance.
-    void stroke(List<Offset?> pts, Paint paint, double alpha) {
-      final base = paint.color;
-      for (var k = 0; k + 1 < pts.length; k++) {
-        final a = pts[k], b = pts[k + 1];
-        if (a == null || b == null) continue;
-        final f = _distanceFade(samples[k]);
-        if (f <= 0) continue;
-        paint.color = base.withValues(alpha: base.a * alpha * f);
-        canvas.drawLine(a, b, paint);
-      }
-      paint.color = base;
-    }
-
-    // Fills the band between two lines, in fading slices.
-    void band(List<Offset?> a, List<Offset?> b, Color color) {
-      final paint = Paint();
-      for (var k = 0; k + 1 < a.length; k++) {
-        final a0 = a[k], a1 = a[k + 1], b0 = b[k], b1 = b[k + 1];
-        if (a0 == null || a1 == null || b0 == null || b1 == null) continue;
-        final f = _distanceFade(samples[k]);
-        if (f <= 0) continue;
-        paint.color = color.withValues(alpha: color.a * f);
-        canvas.drawPath(Path()..addPolygon([a0, a1, b1, b0], true), paint);
-      }
-    }
-
     final edges = [for (var j = 0; j <= n; j++) line(edgeRadius(j), 0)];
+    final wallTop = line(edgeRadius(n), 0.1);
+
+    // Fade from the track's highest (farthest) point down to a little nearer.
+    var fadeTop = size.height;
+    for (final e in [...edges, wallTop]) {
+      for (final p in e) {
+        fadeTop = math.min(fadeTop, p.dy);
+      }
+    }
+    final midR = (GameWorld.ringRadius(0) + GameWorld.ringRadius(n - 1)) / 2;
+    final nearY = math.max(
+      fadeTop + 1,
+      view.project(midR, _trackAhead - 1.1, 0)?.pos.dy ?? size.height,
+    );
+    Shader fade(Color c) => ui.Gradient.linear(
+      Offset(0, fadeTop),
+      Offset(0, nearY),
+      [c.withValues(alpha: 0), c],
+    );
+
+    Path open(List<Offset> pts) => Path()..addPolygon(pts, false);
+
     for (var i = 0; i < n; i++) {
+      final a = edges[i], b = edges[i + 1];
+      if (a.length < 2 || b.length < 2) continue;
       final isNew = i == n - 1 && reveal < 1;
       final current = i == world.targetRing && world.phase != GamePhase.over;
       final base = current
           ? const Color(0xFF15405C)
           : (i.isEven ? const Color(0xFF151B40) : const Color(0xFF1B234C));
-      band(
-        edges[i],
-        edges[i + 1],
-        base.withValues(alpha: (current ? 0.8 : 0.66) * (isNew ? reveal : 1)),
+      canvas.drawPath(
+        Path()..addPolygon([...a, ...b.reversed], true),
+        Paint()
+          ..shader = fade(
+            base.withValues(
+              alpha: (current ? 0.82 : 0.68) * (isNew ? reveal : 1),
+            ),
+          ),
+      );
+    }
+
+    void stroke(List<Offset> pts, double width, Color c) {
+      if (pts.length < 2) return;
+      canvas.drawPath(
+        open(pts),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = width
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round
+          ..shader = fade(c),
       );
     }
 
     // Inner rim glows from the star; the outer edge is a raised barrier.
-    stroke(
-      edges.first,
-      Paint()
-        ..strokeWidth = 7
-        ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFF7FB8FF).withValues(alpha: 0.35)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-      1,
-    );
-    stroke(
-      edges.first,
-      Paint()
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFFCFE6FF).withValues(alpha: 0.85),
-      1,
-    );
-    final wallTop = line(edgeRadius(n), 0.1);
-    band(
-      edges.last,
-      wallTop,
-      const Color(0xFF8A5CFF).withValues(alpha: 0.32 * reveal),
-    );
-    stroke(
-      wallTop,
-      Paint()
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round
-        ..color = const Color(0xFFD9A8FF).withValues(alpha: 0.9),
-      reveal,
-    );
+    stroke(edges.first, 7, const Color(0xFF7FB8FF).withValues(alpha: 0.22));
+    stroke(edges.first, 2, const Color(0xFFCFE6FF).withValues(alpha: 0.85));
+    if (edges.last.length > 1 && wallTop.length > 1) {
+      canvas.drawPath(
+        Path()..addPolygon([...edges.last, ...wallTop.reversed], true),
+        Paint()
+          ..shader = fade(
+            const Color(0xFF8A5CFF).withValues(alpha: 0.32 * reveal),
+          ),
+      );
+    }
+    stroke(wallTop, 2, const Color(0xFFD9A8FF).withValues(alpha: 0.9 * reveal));
 
     // Orbit lines down the middle of each lane; the ship's lane in cyan.
     for (var i = 0; i < n; i++) {
@@ -402,22 +404,11 @@ class GamePainter extends CustomPainter {
       final pts = line(GameWorld.ringRadius(i), 0.005);
       final alpha = (current ? 0.9 : 0.42) * (isNew ? reveal : 1);
       final colour = current ? _cyan : const Color(0xFF9FB4FF);
+      stroke(pts, current ? 9 : 5, colour.withValues(alpha: 0.16 * alpha));
       stroke(
         pts,
-        Paint()
-          ..strokeWidth = current ? 9 : 5
-          ..strokeCap = StrokeCap.round
-          ..color = colour.withValues(alpha: 0.35)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
-        alpha,
-      );
-      stroke(
-        pts,
-        Paint()
-          ..strokeWidth = current ? 2.4 : 1.4
-          ..strokeCap = StrokeCap.round
-          ..color = current ? _cyan : Colors.white,
-        alpha,
+        current ? 2.4 : 1.4,
+        (current ? _cyan : Colors.white).withValues(alpha: alpha),
       );
     }
 
@@ -461,9 +452,7 @@ class GamePainter extends CustomPainter {
         width: p.scale * 0.22,
         height: p.scale * 0.07,
       ),
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.35 * a)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, p.scale * 0.02 + 0.5),
+      Paint()..color = Colors.black.withValues(alpha: 0.3 * a),
     );
     switch (o.kind) {
       case ObjectKind.meteor:
@@ -688,9 +677,7 @@ class GamePainter extends CustomPainter {
         width: width * 0.9,
         height: width * 0.22,
       ),
-      Paint()
-        ..color = Colors.black.withValues(alpha: 0.45)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, width * 0.05),
+      Paint()..color = Colors.black.withValues(alpha: 0.4),
     );
 
     // Engine glow below the nozzles.
@@ -758,8 +745,7 @@ class GamePainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 16 * fade + 2
         ..blendMode = BlendMode.plus
-        ..color = Color(w.color).withValues(alpha: 0.25 * fade)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+        ..color = Color(w.color).withValues(alpha: 0.18 * fade);
       final line = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 3
@@ -768,8 +754,9 @@ class GamePainter extends CustomPainter {
       var run = <Offset>[];
       void flush() {
         if (run.length > 1) {
-          canvas.drawPoints(ui.PointMode.polygon, run, glow);
-          canvas.drawPoints(ui.PointMode.polygon, run, line);
+          final path = Path()..addPolygon(run, false);
+          canvas.drawPath(path, glow);
+          canvas.drawPath(path, line);
         }
         run = <Offset>[];
       }

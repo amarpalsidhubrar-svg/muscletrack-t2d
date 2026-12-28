@@ -93,6 +93,9 @@ class GameWorld {
 
   // ---- Tuning ----
   static const double baseRadius = 1.0;
+
+  /// Most sparks alive at once (a nova blast can make hundreds).
+  static const int maxSparks = 120;
   static const double ringSpacing = 0.42;
   static const int startRings = 2;
   static const int maxRings = 5;
@@ -648,6 +651,9 @@ class GameWorld {
   }
 
   void _burst(double x, double y, int count, int color, double power) {
+    // Keep the effect cheap on phones: drop the oldest sparks past a cap.
+    final over = sparks.length + count - maxSparks;
+    if (over > 0) sparks.removeRange(0, math.min(over, sparks.length));
     for (var i = 0; i < count; i++) {
       final a = _rng.nextDouble() * math.pi * 2;
       final v = (0.3 + _rng.nextDouble() * 1.2) * power;
