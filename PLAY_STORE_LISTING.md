@@ -58,8 +58,17 @@ What's new in Muscle UI 0.3.15:
 Workout logging and fitness tracking, with user-entered body weight and body composition and their trends. Not a medical device; no diagnosis, targets, treatment or medication features.
 
 ## Health apps declaration (Play Console > App content > Health apps)
-Tick only **Activity and Fitness** (workouts, sets, strength progress, daily
-activity, body weight and body composition). Leave Other unticked.
+Tick **Activity and Fitness** (workouts, sets, strength progress, daily
+activity) and **Nutrition and Weight Management** (body weight and body
+composition). Both are fitness categories that a personal account may publish.
+Do not tick Diseases and Conditions Management, Medication and Treatment
+Management or Other (medical categories need an organisation account).
+
+Every language of the store listing (e.g. English (United Kingdom) as well
+as the default) must use the fitness-only description, and every track
+(internal, closed and production) must serve v0.3.15 or later: the
+declaration covers builds on testing tracks too. A third rejection (28 Dec
+2026) quoted the old en-GB description and an in-app screenshot.
 
 History: v0.3.14 was rejected twice on Play. First for an inaccurate
 declaration (the old "MuscleTrack T2D ... for adults with Type 2 diabetes"

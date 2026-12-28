@@ -17,12 +17,16 @@ publish. v0.3.15 = v0.3.14 plus:
 1. Run the **Google Play signed AAB** workflow with release `0.3.15` and upload
    the `.aab` from `muscleui-v0315-play-aab` as a new release (code 44 cannot
    be reused).
-2. App content > Health apps: tick only **Activity and Fitness**; untick
-   Diseases and Conditions Management, Medication and Treatment Management
-   and Other.
-3. Store listing: paste the full description from PLAY_STORE_LISTING.md and
+2. App content > Health apps: tick **Activity and Fitness** and **Nutrition
+   and Weight Management** only; untick Diseases and Conditions Management,
+   Medication and Treatment Management and Other.
+3. Store listing: paste the full description from PLAY_STORE_LISTING.md into
+   EVERY language (default and English (United Kingdom), and any other), and
    replace screenshot 5 and 8 with the new files in store/phone_screenshots
    (8 is now 8_night_measurements.png).
+3a. Testing tracks: give internal and closed testing a new release with the
+   v0.3.15 AAB too, so no track still serves a build with blood pressure,
+   blood sugar or the medication log.
 4. Publish the updated docs/privacy-policy.html.
 5. Paste the release notes below, then Publishing overview > Send changes
    for review.
