@@ -28,6 +28,7 @@ Key features:
 - Session duration and workout notes
 - A personal profile with your name, age and gender
 - Streaks, levels and a 3D body map of the muscles you train
+- 19 badges to earn, such as Early bird, Late night owl and Terminator
 - A 3D body progress heat map with prompts for muscle groups you have not trained
 - Body measurements you enter: weight and body composition from your scale (body fat, muscle, bone, water, visceral fat and waist), with trends over time
 - Appearance settings: themes, wallpapers, accent and font colours, text size and fonts
@@ -48,11 +49,10 @@ Health & Fitness
 Adults (18+)
 
 ## Release notes
-What's new in Muscle UI 0.3.15:
-- MuscleTrack is now called Muscle UI. Your workouts, settings and avatar are all kept.
-- Session RPE is now worked out for you from the RPE of your sets
-- A tidier Home page, and the More tab is now Settings
-- Body measurements on Home: weight and body composition, with trends
+What's new in Muscle UI 0.3.16:
+- Badges: earn 19, from Early bird and Late night owl to Terminator (workouts 5 days in a row) and the 100-tonne club
+- See them all in Rewards (tap the streak card on Home)
+- Set a workout's start time
 
 ## Policy positioning
 Workout logging and fitness tracking, with user-entered body weight and body composition and their trends. Not a medical device; no diagnosis, targets, treatment or medication features.

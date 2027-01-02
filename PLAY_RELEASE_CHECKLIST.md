@@ -1,4 +1,26 @@
-# Muscle UI v0.3.15 — Google Play release checklist
+# Muscle UI v0.3.16 — Google Play release checklist
+
+## v0.3.16: badges (version code 46)
+Upload only after v0.3.15 is approved. No Health apps declaration change.
+- [x] 19 badges worked out from the logs (earlier workouts count): First rep,
+      Early bird (start before 8 am), Late night owl (after 10 pm), Weekend
+      warrior, Terminator (workouts 5 days in a row), Unstoppable (10),
+      Iron habit (30 logged days), Creature of habit (3 a week for 4 weeks),
+      Comeback (after 2 weeks off), 10 / 50 / 100 workouts, Heavy lifter
+      (10,000 kg in a workout), 100-tonne club, Personal best (new e1RM),
+      Long haul (90 min), Never skip leg day (4 weeks), All-rounder (13
+      muscle groups in a week), 10K steps
+- [x] Rewards screen: badge grid (earned with date, locked with progress),
+      tap for details; streak card on Home shows badges earned (x/19)
+- [x] "New badge!" shown once after saving a workout, rest day or activity
+- [x] Workout start time (kept when the date changes); dates picked in older
+      versions (saved at midnight) earn no time-of-day badge
+- Release notes:
+  What's new in Muscle UI 0.3.16:
+  - Badges: earn 19, from Early bird and Late night owl to Terminator (workouts 5 days in a row) and the 100-tonne club
+  - See them all in Rewards (tap the streak card on Home)
+  - Set a workout's start time
+
 
 ## v0.3.15: fitness-only (version code 45)
 v0.3.14 (code 44) was rejected twice: first "Inaccurate Health Apps

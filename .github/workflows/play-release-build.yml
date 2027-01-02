@@ -1,4 +1,4 @@
-# Muscle UI (formerly MuscleTrack) v0.3.15 Play build: same patch chain as the preview APK
+# Muscle UI (formerly MuscleTrack) v0.3.16 Play build: same patch chain as the preview APK
 name: Google Play signed AAB
 
 on:
@@ -7,8 +7,8 @@ on:
       release:
         description: Version to build (0.3.13 stops before the v0.3.14 steps and keeps the name MuscleTrack)
         type: choice
-        options: ['0.3.15', '0.3.13']
-        default: '0.3.15'
+        options: ['0.3.16', '0.3.15', '0.3.13']
+        default: '0.3.16'
   push:
     branches: [ feature/v0.2-muscle-health ]
     paths:
@@ -120,9 +120,17 @@ jobs:
         if: ${{ inputs.release != '0.3.13' }}
         run: python tool/apply_fitness_only_v0315.py
 
+      - name: Apply v0.3.16 badges
+        if: ${{ inputs.release != '0.3.13' && inputs.release != '0.3.15' }}
+        run: python tool/apply_badges_v0316.py
+
       - name: Set Play version
         run: |
-          if [ "${{ inputs.release }}" = "0.3.13" ]; then v='0.3.13+43'; else v='0.3.15+45'; fi
+          case "${{ inputs.release }}" in
+            0.3.13) v='0.3.13+43' ;;
+            0.3.15) v='0.3.15+45' ;;
+            *) v='0.3.16+46' ;;
+          esac
           sed -i "s/^version:.*/version: $v/" pubspec.yaml
           grep -x "version: $v" pubspec.yaml
 
@@ -201,6 +209,6 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.release == '0.3.13' && 'muscletrack-v0313' || 'muscleui-v0315' }}-play-aab
+          name: ${{ inputs.release == '0.3.13' && 'muscletrack-v0313' || inputs.release == '0.3.15' && 'muscleui-v0315' || 'muscleui-v0316' }}-play-aab
           path: build/app/outputs/bundle/release/app-release.aab
           retention-days: 30
